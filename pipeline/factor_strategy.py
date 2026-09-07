@@ -1,11 +1,11 @@
-"""国证价值100(980081) 估值分位 + 波动率目标 + 股息率-央行利率差策略。
+"""国证价值100(980081) 股息率分位 + 波动率目标 + 股息率-央行利率差策略。
 
 策略思路
 --------
-1. 估值分位: 980081自身近12个月股息率分位 + 中证红利PE分位(免费代理)的
-   合成便宜度得分 value_score ∈ [0,1], 越接近1越便宜。
+1. 估值分位: 980081自身近12个月股息率分位作为便宜度得分
+   value_score ∈ [0,1], 越接近1越便宜。
 2. 股息率-央行利率差: spread = 980081股息率 - 中国10年期国债收益率。
-3. 波动率目标: 目标组合波动率 target_vol, 用60日已实现年化波动率缩放仓位。
+3. 波动率目标: 目标组合波动率 target_vol, 用55日已实现年化波动率缩放仓位。
 
 状态机(滞后 + 确认期, 减少来回):
   空仓 -> 满仓候选: value_score >= value_enter 且 spread >= spread_enter
@@ -53,24 +53,30 @@ def _rolling_percentile(s, window, min_periods):
     )
 
 
-def build_factors(price, total_return, pe_proxy, cn10y, params=PARAMS):
+def build_factors(price, total_return, cn10y, params=PARAMS):
     """对齐到980081交易日, 生成策略所需全部因子。"""
     df = pd.DataFrame({'close': price, 'hold': total_return})
     df['hold'] = df['hold'].ffill()
-    df['pe_proxy'] = pe_proxy.reindex(df.index).ffill()
-    df['cn10y'] = cn10y.reindex(df.index).ffill()
+
+    def align_within_source_range(series):
+        """只在数据源自身覆盖的区间内前向填充, 禁止向未来无限延伸。"""
+        source = series.dropna().sort_index()
+        aligned = source.reindex(df.index).ffill()
+        if len(source):
+            aligned.loc[aligned.index > source.index[-1]] = np.nan
+        return aligned
+
+    df['cn10y'] = align_within_source_range(cn10y)
 
     ratio = df['hold'] / df['close']
     df['div_yield'] = (ratio / ratio.shift(252) - 1) * 100
     df['spread'] = df['div_yield'] - df['cn10y']
 
-    df['pe_pct'] = _rolling_percentile(
-        df['pe_proxy'], params['pct_window'], params['pct_min']
-    )
     df['dy_pct'] = _rolling_percentile(
         df['div_yield'], params['pct_window'], params['pct_min']
     )
-    df['value_score'] = 0.5 * ((1 - df['pe_pct']) + df['dy_pct'])
+    # 便宜度基线只使用980081自身真实股息率分位。
+    df['value_score'] = df['dy_pct']
 
     ret = df['close'].pct_change()
     df['realized_vol'] = (

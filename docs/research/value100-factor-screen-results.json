@@ -1,0 +1,2279 @@
+{
+  "description": "价值100固定MA250规则消融及单因子筛选；不做参数搜索",
+  "factor_scope": "候选因子仅过滤b2/b3，深跌b1保持无条件；信号当日收盘已知，次日开盘成交",
+  "factor_thresholds": {
+    "low_volatility": "20日波动率的3年分位 <= 80%",
+    "volatility_contraction": "20日波动率 <= 60日波动率",
+    "market_trend": "沪深300 >= MA200",
+    "relative_strength_60": "价值100近60日收益 >= 沪深300",
+    "dividend_yield_upper_half": "自身近一年股息率处于5年滚动分位上半区",
+    "positive_yield_spread": "近一年股息率 >= 中国10年国债收益率",
+    "rates_not_rising_20d": "中国10年国债收益率20日变化 <= 0"
+  },
+  "results": {
+    "full_2014": {
+      "start": "2014-01-02",
+      "end": "2026-09-07",
+      "baseline": {
+        "annualized_pct": 16.23,
+        "total_return_pct": 573.0,
+        "max_drawdown_pct": -20.09,
+        "sharpe": 1.12,
+        "final_equity": 673002.18,
+        "holding_pct": 37.8,
+        "buy_level_counts": {
+          "b3": 10,
+          "b1": 8,
+          "b2": 4
+        },
+        "sell_reason_counts": {
+          "RSI确认": 7,
+          "偏离回落": 4,
+          "RSI下穿": 10
+        },
+        "win_rate_pct": 95.2,
+        "avg_trade_pnl_pct": 8.69,
+        "median_hold_days": 47.0,
+        "closed_trades": 21
+      },
+      "rule_ablation": {
+        "b1": {
+          "annualized_pct": 10.85,
+          "total_return_pct": 269.35,
+          "max_drawdown_pct": -20.01,
+          "sharpe": 0.87,
+          "final_equity": 369347.9,
+          "holding_pct": 29.0,
+          "buy_level_counts": {
+            "b3": 15,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "偏离回落": 4,
+            "RSI下穿": 7
+          },
+          "win_rate_pct": 94.4,
+          "avg_trade_pnl_pct": 6.46,
+          "median_hold_days": 38.5,
+          "closed_trades": 18
+        },
+        "b2": {
+          "annualized_pct": 15.34,
+          "total_return_pct": 510.62,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.07,
+          "final_equity": 610623.38,
+          "holding_pct": 36.5,
+          "buy_level_counts": {
+            "b3": 12,
+            "b1": 9
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "偏离回落": 4,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 95.0,
+          "avg_trade_pnl_pct": 8.59,
+          "median_hold_days": 48.5,
+          "closed_trades": 20
+        },
+        "b3": {
+          "annualized_pct": 15.53,
+          "total_return_pct": 523.79,
+          "max_drawdown_pct": -16.24,
+          "sharpe": 1.12,
+          "final_equity": 623785.08,
+          "holding_pct": 32.8,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 5
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 1,
+            "RSI下穿": 11
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 10.76,
+          "median_hold_days": 75.0,
+          "closed_trades": 16
+        },
+        "s1": {
+          "annualized_pct": 16.23,
+          "total_return_pct": 573.0,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.12,
+          "final_equity": 673002.18,
+          "holding_pct": 37.8,
+          "buy_level_counts": {
+            "b3": 10,
+            "b1": 8,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "偏离回落": 4,
+            "RSI下穿": 10
+          },
+          "win_rate_pct": 95.2,
+          "avg_trade_pnl_pct": 8.69,
+          "median_hold_days": 47.0,
+          "closed_trades": 21
+        },
+        "s2": {
+          "annualized_pct": 17.43,
+          "total_return_pct": 667.21,
+          "max_drawdown_pct": -20.22,
+          "sharpe": 1.17,
+          "final_equity": 767209.97,
+          "holding_pct": 38.9,
+          "buy_level_counts": {
+            "b3": 10,
+            "b1": 8,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "硬上限": 2,
+            "偏离回落": 7,
+            "RSI下穿": 12
+          },
+          "win_rate_pct": 90.5,
+          "avg_trade_pnl_pct": 9.42,
+          "median_hold_days": 47.0,
+          "closed_trades": 21
+        },
+        "s3": {
+          "annualized_pct": 16.78,
+          "total_return_pct": 615.1,
+          "max_drawdown_pct": -19.66,
+          "sharpe": 1.14,
+          "final_equity": 715104.15,
+          "holding_pct": 39.7,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 7,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "RSI确认": 8,
+            "RSI下穿": 10
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 10.52,
+          "median_hold_days": 71.5,
+          "closed_trades": 18
+        },
+        "s4": {
+          "annualized_pct": 15.6,
+          "total_return_pct": 528.75,
+          "max_drawdown_pct": -25.02,
+          "sharpe": 1.03,
+          "final_equity": 628748.66,
+          "holding_pct": 41.7,
+          "buy_level_counts": {
+            "b3": 9,
+            "b1": 6,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "RSI确认": 8,
+            "偏离回落": 10
+          },
+          "win_rate_pct": 94.4,
+          "avg_trade_pnl_pct": 9.65,
+          "median_hold_days": 72.5,
+          "closed_trades": 18
+        }
+      },
+      "single_factor_filters": {
+        "low_volatility": {
+          "annualized_pct": 15.78,
+          "total_return_pct": 541.02,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.1,
+          "final_equity": 641017.62,
+          "holding_pct": 36.7,
+          "buy_level_counts": {
+            "b3": 10,
+            "b1": 8,
+            "b2": 3
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "偏离回落": 4,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 95.0,
+          "avg_trade_pnl_pct": 8.86,
+          "median_hold_days": 51.0,
+          "closed_trades": 20
+        },
+        "volatility_contraction": {
+          "annualized_pct": 15.89,
+          "total_return_pct": 548.72,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.11,
+          "final_equity": 648717.21,
+          "holding_pct": 36.3,
+          "buy_level_counts": {
+            "b3": 10,
+            "b1": 9,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "偏离回落": 4,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 95.0,
+          "avg_trade_pnl_pct": 8.91,
+          "median_hold_days": 48.5,
+          "closed_trades": 20
+        },
+        "market_trend": {
+          "annualized_pct": 15.69,
+          "total_return_pct": 534.49,
+          "max_drawdown_pct": -16.19,
+          "sharpe": 1.12,
+          "final_equity": 634487.74,
+          "holding_pct": 32.1,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 3,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 1,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 10.99,
+          "median_hold_days": 71.5,
+          "closed_trades": 16
+        },
+        "relative_strength_60": {
+          "annualized_pct": 15.57,
+          "total_return_pct": 526.02,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.11,
+          "final_equity": 626019.14,
+          "holding_pct": 34.2,
+          "buy_level_counts": {
+            "b1": 13,
+            "b3": 6,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 5,
+            "偏离回落": 4,
+            "RSI下穿": 10
+          },
+          "win_rate_pct": 94.7,
+          "avg_trade_pnl_pct": 8.99,
+          "median_hold_days": 54.0,
+          "closed_trades": 19
+        },
+        "dividend_yield_upper_half": {
+          "annualized_pct": 14.26,
+          "total_return_pct": 442.17,
+          "max_drawdown_pct": -20.04,
+          "sharpe": 1.0,
+          "final_equity": 542168.87,
+          "holding_pct": 34.2,
+          "buy_level_counts": {
+            "b1": 10,
+            "b3": 5,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 5,
+            "偏离回落": 3,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 88.2,
+          "avg_trade_pnl_pct": 9.39,
+          "median_hold_days": 71.0,
+          "closed_trades": 17
+        },
+        "positive_yield_spread": {
+          "annualized_pct": 16.1,
+          "total_return_pct": 563.53,
+          "max_drawdown_pct": -19.52,
+          "sharpe": 1.12,
+          "final_equity": 663534.95,
+          "holding_pct": 37.4,
+          "buy_level_counts": {
+            "b3": 9,
+            "b1": 8,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "偏离回落": 3,
+            "RSI下穿": 10
+          },
+          "win_rate_pct": 95.0,
+          "avg_trade_pnl_pct": 9.04,
+          "median_hold_days": 51.0,
+          "closed_trades": 20
+        },
+        "rates_not_rising_20d": {
+          "annualized_pct": 14.98,
+          "total_return_pct": 487.0,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.06,
+          "final_equity": 587001.52,
+          "holding_pct": 35.3,
+          "buy_level_counts": {
+            "b1": 10,
+            "b3": 8,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 4,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 94.7,
+          "avg_trade_pnl_pct": 8.71,
+          "median_hold_days": 54.0,
+          "closed_trades": 19
+        }
+      },
+      "structural_candidates": {
+        "let_winners_run": {
+          "annualized_pct": 17.43,
+          "total_return_pct": 667.21,
+          "max_drawdown_pct": -20.22,
+          "sharpe": 1.17,
+          "final_equity": 767209.97,
+          "holding_pct": 38.9,
+          "buy_level_counts": {
+            "b3": 10,
+            "b1": 8,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "硬上限": 2,
+            "偏离回落": 7,
+            "RSI下穿": 12
+          },
+          "win_rate_pct": 90.5,
+          "avg_trade_pnl_pct": 9.42,
+          "median_hold_days": 47.0,
+          "closed_trades": 21
+        },
+        "remove_pullback_exit": {
+          "annualized_pct": 16.78,
+          "total_return_pct": 615.1,
+          "max_drawdown_pct": -19.66,
+          "sharpe": 1.14,
+          "final_equity": 715104.15,
+          "holding_pct": 39.7,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 7,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "RSI确认": 8,
+            "RSI下穿": 10
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 10.52,
+          "median_hold_days": 71.5,
+          "closed_trades": 18
+        },
+        "simpler_exits": {
+          "annualized_pct": 18.35,
+          "total_return_pct": 746.51,
+          "max_drawdown_pct": -19.77,
+          "sharpe": 1.2,
+          "final_equity": 846508.22,
+          "holding_pct": 41.2,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 7,
+            "b2": 4
+          },
+          "sell_reason_counts": {
+            "硬上限": 2,
+            "RSI下穿": 16
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.61,
+          "median_hold_days": 74.5,
+          "closed_trades": 18
+        },
+        "deep_and_oversold_only": {
+          "annualized_pct": 15.53,
+          "total_return_pct": 523.79,
+          "max_drawdown_pct": -16.24,
+          "sharpe": 1.12,
+          "final_equity": 623785.08,
+          "holding_pct": 32.8,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 5
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 1,
+            "RSI下穿": 11
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 10.76,
+          "median_hold_days": 75.0,
+          "closed_trades": 16
+        },
+        "market_regime_defense": {
+          "annualized_pct": 15.69,
+          "total_return_pct": 534.49,
+          "max_drawdown_pct": -16.19,
+          "sharpe": 1.12,
+          "final_equity": 634487.74,
+          "holding_pct": 32.1,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 3,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 1,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 10.99,
+          "median_hold_days": 71.5,
+          "closed_trades": 16
+        },
+        "market_defense_let_winners_run": {
+          "annualized_pct": 16.81,
+          "total_return_pct": 617.27,
+          "max_drawdown_pct": -16.21,
+          "sharpe": 1.17,
+          "final_equity": 717269.75,
+          "holding_pct": 33.0,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 3,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 2,
+            "偏离回落": 3,
+            "RSI下穿": 11
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.89,
+          "median_hold_days": 74.5,
+          "closed_trades": 16
+        }
+      }
+    },
+    "train_2018_2022": {
+      "start": "2018-01-02",
+      "end": "2022-12-30",
+      "baseline": {
+        "annualized_pct": 15.86,
+        "total_return_pct": 108.51,
+        "max_drawdown_pct": -20.11,
+        "sharpe": 0.96,
+        "final_equity": 208514.53,
+        "holding_pct": 56.8,
+        "buy_level_counts": {
+          "b3": 5,
+          "b1": 3,
+          "b2": 2
+        },
+        "sell_reason_counts": {
+          "RSI确认": 4,
+          "偏离回落": 3,
+          "RSI下穿": 2
+        },
+        "win_rate_pct": 100.0,
+        "avg_trade_pnl_pct": 8.74,
+        "median_hold_days": 71.0,
+        "closed_trades": 9
+      },
+      "rule_ablation": {
+        "b1": {
+          "annualized_pct": 11.64,
+          "total_return_pct": 73.25,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 0.72,
+          "final_equity": 173254.54,
+          "holding_pct": 53.3,
+          "buy_level_counts": {
+            "b3": 8,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 3,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.37,
+          "median_hold_days": 35.0,
+          "closed_trades": 9
+        },
+        "b2": {
+          "annualized_pct": 14.75,
+          "total_return_pct": 98.69,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 0.9,
+          "final_equity": 198689.03,
+          "holding_pct": 55.8,
+          "buy_level_counts": {
+            "b3": 7,
+            "b1": 3
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 3,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.14,
+          "median_hold_days": 65.0,
+          "closed_trades": 9
+        },
+        "b3": {
+          "annualized_pct": 17.93,
+          "total_return_pct": 127.78,
+          "max_drawdown_pct": -15.98,
+          "sharpe": 1.13,
+          "final_equity": 227776.93,
+          "holding_pct": 50.5,
+          "buy_level_counts": {
+            "b1": 6,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 3,
+            "偏离回落": 1,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.67,
+          "median_hold_days": 72.0,
+          "closed_trades": 7
+        },
+        "s1": {
+          "annualized_pct": 15.86,
+          "total_return_pct": 108.51,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 0.96,
+          "final_equity": 208514.53,
+          "holding_pct": 56.8,
+          "buy_level_counts": {
+            "b3": 5,
+            "b1": 3,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 3,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.74,
+          "median_hold_days": 71.0,
+          "closed_trades": 9
+        },
+        "s2": {
+          "annualized_pct": 17.25,
+          "total_return_pct": 121.29,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 1.02,
+          "final_equity": 221286.75,
+          "holding_pct": 58.3,
+          "buy_level_counts": {
+            "b3": 5,
+            "b1": 3,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 1,
+            "偏离回落": 5,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 88.9,
+          "avg_trade_pnl_pct": 9.59,
+          "median_hold_days": 71.0,
+          "closed_trades": 9
+        },
+        "s3": {
+          "annualized_pct": 17.11,
+          "total_return_pct": 119.96,
+          "max_drawdown_pct": -19.38,
+          "sharpe": 1.01,
+          "final_equity": 219958.81,
+          "holding_pct": 59.0,
+          "buy_level_counts": {
+            "b1": 4,
+            "b3": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.16,
+          "median_hold_days": 154.0,
+          "closed_trades": 7
+        },
+        "s4": {
+          "annualized_pct": 15.89,
+          "total_return_pct": 108.73,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 0.96,
+          "final_equity": 208732.4,
+          "holding_pct": 57.0,
+          "buy_level_counts": {
+            "b3": 5,
+            "b1": 3,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 5
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.76,
+          "median_hold_days": 72.0,
+          "closed_trades": 9
+        }
+      },
+      "single_factor_filters": {
+        "low_volatility": {
+          "annualized_pct": 16.09,
+          "total_return_pct": 110.53,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 0.98,
+          "final_equity": 210533.8,
+          "holding_pct": 56.3,
+          "buy_level_counts": {
+            "b3": 5,
+            "b1": 3,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 3,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.83,
+          "median_hold_days": 71.0,
+          "closed_trades": 9
+        },
+        "volatility_contraction": {
+          "annualized_pct": 16.09,
+          "total_return_pct": 110.53,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 0.98,
+          "final_equity": 210533.8,
+          "holding_pct": 56.3,
+          "buy_level_counts": {
+            "b3": 5,
+            "b1": 3,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 3,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.83,
+          "median_hold_days": 71.0,
+          "closed_trades": 9
+        },
+        "market_trend": {
+          "annualized_pct": 17.65,
+          "total_return_pct": 125.03,
+          "max_drawdown_pct": -16.16,
+          "sharpe": 1.11,
+          "final_equity": 225031.81,
+          "holding_pct": 51.9,
+          "buy_level_counts": {
+            "b1": 5,
+            "b2": 2,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 1,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.69,
+          "median_hold_days": 72.0,
+          "closed_trades": 7
+        },
+        "relative_strength_60": {
+          "annualized_pct": 15.51,
+          "total_return_pct": 105.35,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 0.97,
+          "final_equity": 205351.89,
+          "holding_pct": 52.5,
+          "buy_level_counts": {
+            "b1": 6,
+            "b3": 3
+          },
+          "sell_reason_counts": {
+            "RSI确认": 3,
+            "偏离回落": 3,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.78,
+          "median_hold_days": 62.5,
+          "closed_trades": 8
+        },
+        "dividend_yield_upper_half": {
+          "annualized_pct": 15.21,
+          "total_return_pct": 102.76,
+          "max_drawdown_pct": -19.62,
+          "sharpe": 0.92,
+          "final_equity": 202762.56,
+          "holding_pct": 55.5,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 3,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 2,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 87.5,
+          "avg_trade_pnl_pct": 9.47,
+          "median_hold_days": 71.5,
+          "closed_trades": 8
+        },
+        "positive_yield_spread": {
+          "annualized_pct": 15.48,
+          "total_return_pct": 105.06,
+          "max_drawdown_pct": -19.34,
+          "sharpe": 0.95,
+          "final_equity": 205062.51,
+          "holding_pct": 55.8,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 3,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 2,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 9.65,
+          "median_hold_days": 71.5,
+          "closed_trades": 8
+        },
+        "rates_not_rising_20d": {
+          "annualized_pct": 15.14,
+          "total_return_pct": 102.15,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 0.94,
+          "final_equity": 202147.01,
+          "holding_pct": 53.6,
+          "buy_level_counts": {
+            "b1": 5,
+            "b3": 4
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 3,
+            "RSI下穿": 1
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.66,
+          "median_hold_days": 62.5,
+          "closed_trades": 8
+        }
+      },
+      "structural_candidates": {
+        "let_winners_run": {
+          "annualized_pct": 17.25,
+          "total_return_pct": 121.29,
+          "max_drawdown_pct": -20.11,
+          "sharpe": 1.02,
+          "final_equity": 221286.75,
+          "holding_pct": 58.3,
+          "buy_level_counts": {
+            "b3": 5,
+            "b1": 3,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 1,
+            "偏离回落": 5,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 88.9,
+          "avg_trade_pnl_pct": 9.59,
+          "median_hold_days": 71.0,
+          "closed_trades": 9
+        },
+        "remove_pullback_exit": {
+          "annualized_pct": 17.11,
+          "total_return_pct": 119.96,
+          "max_drawdown_pct": -19.38,
+          "sharpe": 1.01,
+          "final_equity": 219958.81,
+          "holding_pct": 59.0,
+          "buy_level_counts": {
+            "b1": 4,
+            "b3": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.16,
+          "median_hold_days": 154.0,
+          "closed_trades": 7
+        },
+        "simpler_exits": {
+          "annualized_pct": 19.35,
+          "total_return_pct": 141.83,
+          "max_drawdown_pct": -19.38,
+          "sharpe": 1.11,
+          "final_equity": 241831.96,
+          "holding_pct": 61.1,
+          "buy_level_counts": {
+            "b1": 4,
+            "b3": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 1,
+            "RSI下穿": 6
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 12.82,
+          "median_hold_days": 160.0,
+          "closed_trades": 7
+        },
+        "deep_and_oversold_only": {
+          "annualized_pct": 17.93,
+          "total_return_pct": 127.78,
+          "max_drawdown_pct": -15.98,
+          "sharpe": 1.13,
+          "final_equity": 227776.93,
+          "holding_pct": 50.5,
+          "buy_level_counts": {
+            "b1": 6,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 3,
+            "偏离回落": 1,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.67,
+          "median_hold_days": 72.0,
+          "closed_trades": 7
+        },
+        "market_regime_defense": {
+          "annualized_pct": 17.65,
+          "total_return_pct": 125.03,
+          "max_drawdown_pct": -16.16,
+          "sharpe": 1.11,
+          "final_equity": 225031.81,
+          "holding_pct": 51.9,
+          "buy_level_counts": {
+            "b1": 5,
+            "b2": 2,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 1,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.69,
+          "median_hold_days": 72.0,
+          "closed_trades": 7
+        },
+        "market_defense_let_winners_run": {
+          "annualized_pct": 19.06,
+          "total_return_pct": 138.88,
+          "max_drawdown_pct": -16.28,
+          "sharpe": 1.16,
+          "final_equity": 238884.56,
+          "holding_pct": 53.4,
+          "buy_level_counts": {
+            "b1": 5,
+            "b2": 2,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "硬上限": 1,
+            "偏离回落": 3,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 12.75,
+          "median_hold_days": 79.0,
+          "closed_trades": 7
+        }
+      }
+    },
+    "test_2023": {
+      "start": "2023-01-03",
+      "end": "2026-09-07",
+      "baseline": {
+        "annualized_pct": 16.75,
+        "total_return_pct": 76.75,
+        "max_drawdown_pct": -6.15,
+        "sharpe": 1.86,
+        "final_equity": 176746.03,
+        "holding_pct": 21.2,
+        "buy_level_counts": {
+          "b3": 4,
+          "b1": 2,
+          "b2": 2
+        },
+        "sell_reason_counts": {
+          "RSI确认": 2,
+          "偏离回落": 1,
+          "RSI下穿": 4
+        },
+        "win_rate_pct": 85.7,
+        "avg_trade_pnl_pct": 6.74,
+        "median_hold_days": 39.0,
+        "closed_trades": 7
+      },
+      "rule_ablation": {
+        "b1": {
+          "annualized_pct": 13.63,
+          "total_return_pct": 59.98,
+          "max_drawdown_pct": -6.11,
+          "sharpe": 1.56,
+          "final_equity": 159984.06,
+          "holding_pct": 17.7,
+          "buy_level_counts": {
+            "b3": 5,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 2,
+            "偏离回落": 1,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 83.3,
+          "avg_trade_pnl_pct": 6.56,
+          "median_hold_days": 38.5,
+          "closed_trades": 6
+        },
+        "b2": {
+          "annualized_pct": 15.19,
+          "total_return_pct": 68.18,
+          "max_drawdown_pct": -5.42,
+          "sharpe": 1.73,
+          "final_equity": 168175.76,
+          "holding_pct": 18.2,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 3
+          },
+          "sell_reason_counts": {
+            "RSI确认": 2,
+            "偏离回落": 1,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 83.3,
+          "avg_trade_pnl_pct": 7.0,
+          "median_hold_days": 40.5,
+          "closed_trades": 6
+        },
+        "b3": {
+          "annualized_pct": 15.38,
+          "total_return_pct": 69.24,
+          "max_drawdown_pct": -6.38,
+          "sharpe": 1.82,
+          "final_equity": 169243.59,
+          "holding_pct": 16.9,
+          "buy_level_counts": {
+            "b2": 3,
+            "b1": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 4
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.5,
+          "median_hold_days": 38.0,
+          "closed_trades": 5
+        },
+        "s1": {
+          "annualized_pct": 16.75,
+          "total_return_pct": 76.75,
+          "max_drawdown_pct": -6.15,
+          "sharpe": 1.86,
+          "final_equity": 176746.03,
+          "holding_pct": 21.2,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 2,
+            "偏离回落": 1,
+            "RSI下穿": 4
+          },
+          "win_rate_pct": 85.7,
+          "avg_trade_pnl_pct": 6.74,
+          "median_hold_days": 39.0,
+          "closed_trades": 7
+        },
+        "s2": {
+          "annualized_pct": 18.82,
+          "total_return_pct": 88.52,
+          "max_drawdown_pct": -7.66,
+          "sharpe": 1.8,
+          "final_equity": 188522.14,
+          "holding_pct": 22.0,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 1,
+            "偏离回落": 1,
+            "RSI下穿": 5
+          },
+          "win_rate_pct": 85.7,
+          "avg_trade_pnl_pct": 7.7,
+          "median_hold_days": 39.0,
+          "closed_trades": 7
+        },
+        "s3": {
+          "annualized_pct": 18.03,
+          "total_return_pct": 83.95,
+          "max_drawdown_pct": -6.96,
+          "sharpe": 1.86,
+          "final_equity": 183951.91,
+          "holding_pct": 27.1,
+          "buy_level_counts": {
+            "b3": 4,
+            "b2": 2,
+            "b1": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 3,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.67,
+          "median_hold_days": 40.0,
+          "closed_trades": 6
+        },
+        "s4": {
+          "annualized_pct": 20.21,
+          "total_return_pct": 96.79,
+          "max_drawdown_pct": -6.22,
+          "sharpe": 2.0,
+          "final_equity": 196788.12,
+          "holding_pct": 29.8,
+          "buy_level_counts": {
+            "b3": 3,
+            "b1": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 3,
+            "偏离回落": 3
+          },
+          "win_rate_pct": 83.3,
+          "avg_trade_pnl_pct": 9.46,
+          "median_hold_days": 54.5,
+          "closed_trades": 6
+        }
+      },
+      "single_factor_filters": {
+        "low_volatility": {
+          "annualized_pct": 14.96,
+          "total_return_pct": 66.99,
+          "max_drawdown_pct": -6.18,
+          "sharpe": 1.67,
+          "final_equity": 166985.86,
+          "holding_pct": 18.4,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 2,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 2,
+            "偏离回落": 1,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 83.3,
+          "avg_trade_pnl_pct": 6.87,
+          "median_hold_days": 40.5,
+          "closed_trades": 6
+        },
+        "volatility_contraction": {
+          "annualized_pct": 15.26,
+          "total_return_pct": 68.56,
+          "max_drawdown_pct": -5.4,
+          "sharpe": 1.79,
+          "final_equity": 168557.96,
+          "holding_pct": 16.9,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 3
+          },
+          "sell_reason_counts": {
+            "RSI确认": 2,
+            "偏离回落": 1,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 83.3,
+          "avg_trade_pnl_pct": 7.03,
+          "median_hold_days": 33.0,
+          "closed_trades": 6
+        },
+        "market_trend": {
+          "annualized_pct": 16.21,
+          "total_return_pct": 73.72,
+          "max_drawdown_pct": -6.22,
+          "sharpe": 1.96,
+          "final_equity": 173724.31,
+          "holding_pct": 12.7,
+          "buy_level_counts": {
+            "b1": 3,
+            "b3": 1,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 2,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 9.19,
+          "median_hold_days": 27.0,
+          "closed_trades": 5
+        },
+        "relative_strength_60": {
+          "annualized_pct": 15.91,
+          "total_return_pct": 72.1,
+          "max_drawdown_pct": -5.57,
+          "sharpe": 1.89,
+          "final_equity": 172099.23,
+          "holding_pct": 16.9,
+          "buy_level_counts": {
+            "b1": 4,
+            "b3": 2,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "偏离回落": 1,
+            "RSI下穿": 4
+          },
+          "win_rate_pct": 83.3,
+          "avg_trade_pnl_pct": 7.16,
+          "median_hold_days": 38.5,
+          "closed_trades": 6
+        },
+        "dividend_yield_upper_half": {
+          "annualized_pct": 13.97,
+          "total_return_pct": 61.76,
+          "max_drawdown_pct": -5.61,
+          "sharpe": 1.69,
+          "final_equity": 161761.72,
+          "holding_pct": 12.7,
+          "buy_level_counts": {
+            "b1": 4,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "偏离回落": 1,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 80.0,
+          "avg_trade_pnl_pct": 7.4,
+          "median_hold_days": 39.0,
+          "closed_trades": 5
+        },
+        "positive_yield_spread": {
+          "annualized_pct": 16.75,
+          "total_return_pct": 76.75,
+          "max_drawdown_pct": -6.15,
+          "sharpe": 1.86,
+          "final_equity": 176746.03,
+          "holding_pct": 21.2,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 2,
+            "偏离回落": 1,
+            "RSI下穿": 4
+          },
+          "win_rate_pct": 85.7,
+          "avg_trade_pnl_pct": 6.74,
+          "median_hold_days": 39.0,
+          "closed_trades": 7
+        },
+        "rates_not_rising_20d": {
+          "annualized_pct": 14.44,
+          "total_return_pct": 64.2,
+          "max_drawdown_pct": -6.29,
+          "sharpe": 1.62,
+          "final_equity": 164200.28,
+          "holding_pct": 19.1,
+          "buy_level_counts": {
+            "b3": 3,
+            "b1": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "偏离回落": 1,
+            "RSI下穿": 4
+          },
+          "win_rate_pct": 83.3,
+          "avg_trade_pnl_pct": 6.43,
+          "median_hold_days": 40.5,
+          "closed_trades": 6
+        }
+      },
+      "structural_candidates": {
+        "let_winners_run": {
+          "annualized_pct": 18.82,
+          "total_return_pct": 88.52,
+          "max_drawdown_pct": -7.66,
+          "sharpe": 1.8,
+          "final_equity": 188522.14,
+          "holding_pct": 22.0,
+          "buy_level_counts": {
+            "b3": 4,
+            "b1": 2,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 1,
+            "偏离回落": 1,
+            "RSI下穿": 5
+          },
+          "win_rate_pct": 85.7,
+          "avg_trade_pnl_pct": 7.7,
+          "median_hold_days": 39.0,
+          "closed_trades": 7
+        },
+        "remove_pullback_exit": {
+          "annualized_pct": 18.03,
+          "total_return_pct": 83.95,
+          "max_drawdown_pct": -6.96,
+          "sharpe": 1.86,
+          "final_equity": 183951.91,
+          "holding_pct": 27.1,
+          "buy_level_counts": {
+            "b3": 4,
+            "b2": 2,
+            "b1": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 3,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.67,
+          "median_hold_days": 40.0,
+          "closed_trades": 6
+        },
+        "simpler_exits": {
+          "annualized_pct": 20.07,
+          "total_return_pct": 95.93,
+          "max_drawdown_pct": -7.77,
+          "sharpe": 1.8,
+          "final_equity": 195928.33,
+          "holding_pct": 28.4,
+          "buy_level_counts": {
+            "b3": 4,
+            "b2": 2,
+            "b1": 1
+          },
+          "sell_reason_counts": {
+            "硬上限": 1,
+            "RSI下穿": 5
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 9.81,
+          "median_hold_days": 41.5,
+          "closed_trades": 6
+        },
+        "deep_and_oversold_only": {
+          "annualized_pct": 15.38,
+          "total_return_pct": 69.24,
+          "max_drawdown_pct": -6.38,
+          "sharpe": 1.82,
+          "final_equity": 169243.59,
+          "holding_pct": 16.9,
+          "buy_level_counts": {
+            "b2": 3,
+            "b1": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 4
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.5,
+          "median_hold_days": 38.0,
+          "closed_trades": 5
+        },
+        "market_regime_defense": {
+          "annualized_pct": 16.21,
+          "total_return_pct": 73.72,
+          "max_drawdown_pct": -6.22,
+          "sharpe": 1.96,
+          "final_equity": 173724.31,
+          "holding_pct": 12.7,
+          "buy_level_counts": {
+            "b1": 3,
+            "b3": 1,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 2,
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 9.19,
+          "median_hold_days": 27.0,
+          "closed_trades": 5
+        },
+        "market_defense_let_winners_run": {
+          "annualized_pct": 18.16,
+          "total_return_pct": 84.68,
+          "max_drawdown_pct": -7.59,
+          "sharpe": 1.86,
+          "final_equity": 184677.98,
+          "holding_pct": 13.5,
+          "buy_level_counts": {
+            "b1": 3,
+            "b3": 1,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "硬上限": 1,
+            "RSI下穿": 4
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 10.58,
+          "median_hold_days": 35.0,
+          "closed_trades": 5
+        }
+      }
+    },
+    "pre_revision": {
+      "start": "2014-01-02",
+      "end": "2024-10-28",
+      "baseline": {
+        "annualized_pct": 16.42,
+        "total_return_pct": 418.07,
+        "max_drawdown_pct": -20.09,
+        "sharpe": 1.08,
+        "final_equity": 518074.9,
+        "holding_pct": 40.9,
+        "buy_level_counts": {
+          "b1": 8,
+          "b3": 8,
+          "b2": 2
+        },
+        "sell_reason_counts": {
+          "RSI确认": 6,
+          "偏离回落": 4,
+          "RSI下穿": 8
+        },
+        "win_rate_pct": 94.4,
+        "avg_trade_pnl_pct": 8.99,
+        "median_hold_days": 63.0,
+        "closed_trades": 18
+      },
+      "rule_ablation": {
+        "b1": {
+          "annualized_pct": 10.15,
+          "total_return_pct": 184.72,
+          "max_drawdown_pct": -20.01,
+          "sharpe": 0.78,
+          "final_equity": 284722.98,
+          "holding_pct": 30.6,
+          "buy_level_counts": {
+            "b3": 13,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 4,
+            "RSI下穿": 5
+          },
+          "win_rate_pct": 93.3,
+          "avg_trade_pnl_pct": 6.37,
+          "median_hold_days": 39.0,
+          "closed_trades": 15
+        },
+        "b2": {
+          "annualized_pct": 15.9,
+          "total_return_pct": 393.49,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.05,
+          "final_equity": 493491.21,
+          "holding_pct": 40.4,
+          "buy_level_counts": {
+            "b3": 10,
+            "b1": 8
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 4,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 94.4,
+          "avg_trade_pnl_pct": 8.69,
+          "median_hold_days": 60.0,
+          "closed_trades": 18
+        },
+        "b3": {
+          "annualized_pct": 16.46,
+          "total_return_pct": 420.2,
+          "max_drawdown_pct": -16.24,
+          "sharpe": 1.12,
+          "final_equity": 520196.52,
+          "holding_pct": 36.3,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 3
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 1,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.44,
+          "median_hold_days": 82.0,
+          "closed_trades": 14
+        },
+        "s1": {
+          "annualized_pct": 16.42,
+          "total_return_pct": 418.07,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.08,
+          "final_equity": 518074.9,
+          "holding_pct": 40.9,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 8,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 4,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 94.4,
+          "avg_trade_pnl_pct": 8.99,
+          "median_hold_days": 63.0,
+          "closed_trades": 18
+        },
+        "s2": {
+          "annualized_pct": 18.11,
+          "total_return_pct": 505.57,
+          "max_drawdown_pct": -20.22,
+          "sharpe": 1.15,
+          "final_equity": 605570.5,
+          "holding_pct": 42.0,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 8,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 2,
+            "偏离回落": 7,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 88.9,
+          "avg_trade_pnl_pct": 10.0,
+          "median_hold_days": 63.0,
+          "closed_trades": 18
+        },
+        "s3": {
+          "annualized_pct": 17.07,
+          "total_return_pct": 450.16,
+          "max_drawdown_pct": -19.66,
+          "sharpe": 1.1,
+          "final_equity": 550156.74,
+          "holding_pct": 43.2,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 5,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.24,
+          "median_hold_days": 78.0,
+          "closed_trades": 15
+        },
+        "s4": {
+          "annualized_pct": 15.71,
+          "total_return_pct": 384.72,
+          "max_drawdown_pct": -25.02,
+          "sharpe": 0.99,
+          "final_equity": 484724.08,
+          "holding_pct": 44.1,
+          "buy_level_counts": {
+            "b3": 8,
+            "b1": 6,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "偏离回落": 9
+          },
+          "win_rate_pct": 93.8,
+          "avg_trade_pnl_pct": 9.8,
+          "median_hold_days": 73.5,
+          "closed_trades": 16
+        }
+      },
+      "single_factor_filters": {
+        "low_volatility": {
+          "annualized_pct": 16.5,
+          "total_return_pct": 422.19,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.09,
+          "final_equity": 522192.52,
+          "holding_pct": 40.7,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 8,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 4,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 94.4,
+          "avg_trade_pnl_pct": 9.03,
+          "median_hold_days": 63.0,
+          "closed_trades": 18
+        },
+        "volatility_contraction": {
+          "annualized_pct": 16.55,
+          "total_return_pct": 424.56,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.09,
+          "final_equity": 524559.05,
+          "holding_pct": 40.2,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 8,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 4,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 94.4,
+          "avg_trade_pnl_pct": 9.04,
+          "median_hold_days": 63.0,
+          "closed_trades": 18
+        },
+        "market_trend": {
+          "annualized_pct": 16.46,
+          "total_return_pct": 419.96,
+          "max_drawdown_pct": -16.19,
+          "sharpe": 1.12,
+          "final_equity": 519962.96,
+          "holding_pct": 35.8,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 2,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 5,
+            "偏离回落": 1,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.51,
+          "median_hold_days": 75.0,
+          "closed_trades": 14
+        },
+        "relative_strength_60": {
+          "annualized_pct": 16.37,
+          "total_return_pct": 415.68,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.11,
+          "final_equity": 515683.55,
+          "holding_pct": 37.5,
+          "buy_level_counts": {
+            "b1": 12,
+            "b3": 5
+          },
+          "sell_reason_counts": {
+            "RSI确认": 5,
+            "偏离回落": 4,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 94.1,
+          "avg_trade_pnl_pct": 9.29,
+          "median_hold_days": 55.0,
+          "closed_trades": 17
+        },
+        "dividend_yield_upper_half": {
+          "annualized_pct": 15.51,
+          "total_return_pct": 375.91,
+          "max_drawdown_pct": -20.04,
+          "sharpe": 1.03,
+          "final_equity": 475907.82,
+          "holding_pct": 38.9,
+          "buy_level_counts": {
+            "b1": 9,
+            "b3": 5,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 5,
+            "偏离回落": 3,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 87.5,
+          "avg_trade_pnl_pct": 9.55,
+          "median_hold_days": 71.5,
+          "closed_trades": 16
+        },
+        "positive_yield_spread": {
+          "annualized_pct": 16.25,
+          "total_return_pct": 410.21,
+          "max_drawdown_pct": -19.52,
+          "sharpe": 1.07,
+          "final_equity": 510212.57,
+          "holding_pct": 40.4,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 7,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 3,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 94.1,
+          "avg_trade_pnl_pct": 9.43,
+          "median_hold_days": 71.0,
+          "closed_trades": 17
+        },
+        "rates_not_rising_20d": {
+          "annualized_pct": 15.76,
+          "total_return_pct": 387.32,
+          "max_drawdown_pct": -20.09,
+          "sharpe": 1.06,
+          "final_equity": 487321.35,
+          "holding_pct": 38.7,
+          "buy_level_counts": {
+            "b1": 10,
+            "b3": 7
+          },
+          "sell_reason_counts": {
+            "RSI确认": 6,
+            "偏离回落": 4,
+            "RSI下穿": 7
+          },
+          "win_rate_pct": 94.1,
+          "avg_trade_pnl_pct": 9.03,
+          "median_hold_days": 55.0,
+          "closed_trades": 17
+        }
+      },
+      "structural_candidates": {
+        "let_winners_run": {
+          "annualized_pct": 18.11,
+          "total_return_pct": 505.57,
+          "max_drawdown_pct": -20.22,
+          "sharpe": 1.15,
+          "final_equity": 605570.5,
+          "holding_pct": 42.0,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 8,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 2,
+            "偏离回落": 7,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 88.9,
+          "avg_trade_pnl_pct": 10.0,
+          "median_hold_days": 63.0,
+          "closed_trades": 18
+        },
+        "remove_pullback_exit": {
+          "annualized_pct": 17.07,
+          "total_return_pct": 450.16,
+          "max_drawdown_pct": -19.66,
+          "sharpe": 1.1,
+          "final_equity": 550156.74,
+          "holding_pct": 43.2,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 5,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 7,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.24,
+          "median_hold_days": 78.0,
+          "closed_trades": 15
+        },
+        "simpler_exits": {
+          "annualized_pct": 19.19,
+          "total_return_pct": 568.22,
+          "max_drawdown_pct": -19.77,
+          "sharpe": 1.19,
+          "final_equity": 668223.27,
+          "holding_pct": 44.7,
+          "buy_level_counts": {
+            "b1": 8,
+            "b3": 5,
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "硬上限": 2,
+            "RSI下穿": 13
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 12.73,
+          "median_hold_days": 79.0,
+          "closed_trades": 15
+        },
+        "deep_and_oversold_only": {
+          "annualized_pct": 16.46,
+          "total_return_pct": 420.2,
+          "max_drawdown_pct": -16.24,
+          "sharpe": 1.12,
+          "final_equity": 520196.52,
+          "holding_pct": 36.3,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 3
+          },
+          "sell_reason_counts": {
+            "RSI确认": 4,
+            "偏离回落": 1,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.44,
+          "median_hold_days": 82.0,
+          "closed_trades": 14
+        },
+        "market_regime_defense": {
+          "annualized_pct": 16.46,
+          "total_return_pct": 419.96,
+          "max_drawdown_pct": -16.19,
+          "sharpe": 1.12,
+          "final_equity": 519962.96,
+          "holding_pct": 35.8,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 2,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 5,
+            "偏离回落": 1,
+            "RSI下穿": 8
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 11.51,
+          "median_hold_days": 75.0,
+          "closed_trades": 14
+        },
+        "market_defense_let_winners_run": {
+          "annualized_pct": 18.07,
+          "total_return_pct": 503.2,
+          "max_drawdown_pct": -16.21,
+          "sharpe": 1.19,
+          "final_equity": 603198.05,
+          "holding_pct": 36.5,
+          "buy_level_counts": {
+            "b1": 11,
+            "b2": 2,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "硬上限": 2,
+            "偏离回落": 3,
+            "RSI下穿": 9
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 12.73,
+          "median_hold_days": 78.5,
+          "closed_trades": 14
+        }
+      }
+    },
+    "current_methodology": {
+      "start": "2024-10-29",
+      "end": "2026-09-07",
+      "baseline": {
+        "annualized_pct": 12.2,
+        "total_return_pct": 23.81,
+        "max_drawdown_pct": -6.13,
+        "sharpe": 1.59,
+        "final_equity": 123812.44,
+        "holding_pct": 19.6,
+        "buy_level_counts": {
+          "b2": 2,
+          "b3": 2
+        },
+        "sell_reason_counts": {
+          "RSI确认": 1,
+          "RSI下穿": 2
+        },
+        "win_rate_pct": 100.0,
+        "avg_trade_pnl_pct": 6.88,
+        "median_hold_days": 38.0,
+        "closed_trades": 3
+      },
+      "rule_ablation": {
+        "b1": {
+          "annualized_pct": 12.2,
+          "total_return_pct": 23.81,
+          "max_drawdown_pct": -6.13,
+          "sharpe": 1.59,
+          "final_equity": 123812.44,
+          "holding_pct": 19.6,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.88,
+          "median_hold_days": 38.0,
+          "closed_trades": 3
+        },
+        "b2": {
+          "annualized_pct": 9.34,
+          "total_return_pct": 18.03,
+          "max_drawdown_pct": -5.28,
+          "sharpe": 1.31,
+          "final_equity": 118029.04,
+          "holding_pct": 13.7,
+          "buy_level_counts": {
+            "b3": 2,
+            "b1": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 1
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 7.74,
+          "median_hold_days": 34.5,
+          "closed_trades": 2
+        },
+        "b3": {
+          "annualized_pct": 7.53,
+          "total_return_pct": 14.42,
+          "max_drawdown_pct": -6.14,
+          "sharpe": 0.99,
+          "final_equity": 114423.99,
+          "holding_pct": 12.6,
+          "buy_level_counts": {
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.03,
+          "median_hold_days": 42.5,
+          "closed_trades": 2
+        },
+        "s1": {
+          "annualized_pct": 12.2,
+          "total_return_pct": 23.81,
+          "max_drawdown_pct": -6.13,
+          "sharpe": 1.59,
+          "final_equity": 123812.44,
+          "holding_pct": 19.6,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.88,
+          "median_hold_days": 38.0,
+          "closed_trades": 3
+        },
+        "s2": {
+          "annualized_pct": 10.77,
+          "total_return_pct": 20.9,
+          "max_drawdown_pct": -7.64,
+          "sharpe": 1.32,
+          "final_equity": 120904.56,
+          "holding_pct": 20.9,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 5.99,
+          "median_hold_days": 38.0,
+          "closed_trades": 3
+        },
+        "s3": {
+          "annualized_pct": 12.2,
+          "total_return_pct": 23.81,
+          "max_drawdown_pct": -6.13,
+          "sharpe": 1.59,
+          "final_equity": 123812.44,
+          "holding_pct": 19.6,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.88,
+          "median_hold_days": 38.0,
+          "closed_trades": 3
+        },
+        "s4": {
+          "annualized_pct": 11.89,
+          "total_return_pct": 23.2,
+          "max_drawdown_pct": -6.04,
+          "sharpe": 1.46,
+          "final_equity": 123195.22,
+          "holding_pct": 27.8,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "偏离回落": 1
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 8.47,
+          "median_hold_days": 50.0,
+          "closed_trades": 2
+        }
+      },
+      "single_factor_filters": {
+        "low_volatility": {
+          "annualized_pct": 8.93,
+          "total_return_pct": 17.21,
+          "max_drawdown_pct": -6.02,
+          "sharpe": 1.17,
+          "final_equity": 117210.97,
+          "holding_pct": 14.1,
+          "buy_level_counts": {
+            "b3": 2,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 1
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 7.34,
+          "median_hold_days": 37.0,
+          "closed_trades": 2
+        },
+        "volatility_contraction": {
+          "annualized_pct": 9.34,
+          "total_return_pct": 18.03,
+          "max_drawdown_pct": -5.28,
+          "sharpe": 1.31,
+          "final_equity": 118029.04,
+          "holding_pct": 13.7,
+          "buy_level_counts": {
+            "b3": 2,
+            "b1": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 1
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 7.74,
+          "median_hold_days": 34.5,
+          "closed_trades": 2
+        },
+        "market_trend": {
+          "annualized_pct": 8.6,
+          "total_return_pct": 16.54,
+          "max_drawdown_pct": -6.02,
+          "sharpe": 1.16,
+          "final_equity": 116540.16,
+          "holding_pct": 11.2,
+          "buy_level_counts": {
+            "b3": 1,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 1
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 7.34,
+          "median_hold_days": 37.0,
+          "closed_trades": 2
+        },
+        "relative_strength_60": {
+          "annualized_pct": 8.25,
+          "total_return_pct": 15.86,
+          "max_drawdown_pct": -5.38,
+          "sharpe": 1.14,
+          "final_equity": 115859.83,
+          "holding_pct": 15.0,
+          "buy_level_counts": {
+            "b2": 1,
+            "b1": 1,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.42,
+          "median_hold_days": 40.0,
+          "closed_trades": 2
+        },
+        "dividend_yield_upper_half": {
+          "annualized_pct": 3.61,
+          "total_return_pct": 6.81,
+          "max_drawdown_pct": -5.2,
+          "sharpe": 0.37,
+          "final_equity": 106806.75,
+          "holding_pct": 6.6,
+          "buy_level_counts": {
+            "b1": 1
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 1
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.87,
+          "median_hold_days": 42.0,
+          "closed_trades": 1
+        },
+        "positive_yield_spread": {
+          "annualized_pct": 12.2,
+          "total_return_pct": 23.81,
+          "max_drawdown_pct": -6.13,
+          "sharpe": 1.59,
+          "final_equity": 123812.44,
+          "holding_pct": 19.6,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.88,
+          "median_hold_days": 38.0,
+          "closed_trades": 3
+        },
+        "rates_not_rising_20d": {
+          "annualized_pct": 7.84,
+          "total_return_pct": 15.04,
+          "max_drawdown_pct": -6.14,
+          "sharpe": 1.01,
+          "final_equity": 115041.76,
+          "holding_pct": 15.4,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 1
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.03,
+          "median_hold_days": 42.5,
+          "closed_trades": 2
+        }
+      },
+      "structural_candidates": {
+        "let_winners_run": {
+          "annualized_pct": 10.77,
+          "total_return_pct": 20.9,
+          "max_drawdown_pct": -7.64,
+          "sharpe": 1.32,
+          "final_equity": 120904.56,
+          "holding_pct": 20.9,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 5.99,
+          "median_hold_days": 38.0,
+          "closed_trades": 3
+        },
+        "remove_pullback_exit": {
+          "annualized_pct": 12.2,
+          "total_return_pct": 23.81,
+          "max_drawdown_pct": -6.13,
+          "sharpe": 1.59,
+          "final_equity": 123812.44,
+          "holding_pct": 19.6,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.88,
+          "median_hold_days": 38.0,
+          "closed_trades": 3
+        },
+        "simpler_exits": {
+          "annualized_pct": 10.77,
+          "total_return_pct": 20.9,
+          "max_drawdown_pct": -7.64,
+          "sharpe": 1.32,
+          "final_equity": 120904.56,
+          "holding_pct": 20.9,
+          "buy_level_counts": {
+            "b2": 2,
+            "b3": 2
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 3
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 5.99,
+          "median_hold_days": 38.0,
+          "closed_trades": 3
+        },
+        "deep_and_oversold_only": {
+          "annualized_pct": 7.53,
+          "total_return_pct": 14.42,
+          "max_drawdown_pct": -6.14,
+          "sharpe": 0.99,
+          "final_equity": 114423.99,
+          "holding_pct": 12.6,
+          "buy_level_counts": {
+            "b2": 2
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.03,
+          "median_hold_days": 42.5,
+          "closed_trades": 2
+        },
+        "market_regime_defense": {
+          "annualized_pct": 8.6,
+          "total_return_pct": 16.54,
+          "max_drawdown_pct": -6.02,
+          "sharpe": 1.16,
+          "final_equity": 116540.16,
+          "holding_pct": 11.2,
+          "buy_level_counts": {
+            "b3": 1,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI确认": 1,
+            "RSI下穿": 1
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 7.34,
+          "median_hold_days": 37.0,
+          "closed_trades": 2
+        },
+        "market_defense_let_winners_run": {
+          "annualized_pct": 7.15,
+          "total_return_pct": 13.67,
+          "max_drawdown_pct": -7.57,
+          "sharpe": 0.88,
+          "final_equity": 113667.72,
+          "holding_pct": 12.6,
+          "buy_level_counts": {
+            "b3": 1,
+            "b2": 1
+          },
+          "sell_reason_counts": {
+            "RSI下穿": 2
+          },
+          "win_rate_pct": 100.0,
+          "avg_trade_pnl_pct": 6.01,
+          "median_hold_days": 41.0,
+          "closed_trades": 2
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 """生成线上 dashboard 的 data.json。
 
-策略: 估值分位 + 波动率目标 + 股息率-央行利率差。
+策略: 股息率分位 + 波动率目标 + 股息率-央行利率差。
 收益口径: 持仓按480081全收益(159263含股息再投资代理), 空仓按511260十年国债ETF。
 费率: 佣金万0.5, 单笔最低0.5元, 调仓容忍度避免微小调仓。
 """
@@ -27,7 +27,6 @@ from .fetch import (
     fetch_480081_daily,
     fetch_511260_close,
     fetch_cn10y,
-    fetch_csindex_daily_pe,
     fetch_980081_daily,
 )
 
@@ -112,7 +111,6 @@ def build_current_status(sig):
         'weight': round(weight, 3),
         'regime': int(latest['regime']),
         'value_score': round(value_score, 3),
-        'pe_pct': round(float(latest['pe_pct']), 3),
         'dy_pct': round(float(latest['dy_pct']), 3),
         'div_yield': round(float(latest['div_yield']), 2),
         'cn10y': round(float(latest['cn10y']), 2),
@@ -165,7 +163,6 @@ def build_series(sig, eq, dd_series, hold_price):
         'target_weight': _safe_list(sig['target_weight'], 3),
         'regime': [int(v) for v in sig['regime']],
         'value_score': _safe_list(sig['value_score'], 3),
-        'pe_pct': _safe_list(sig['pe_pct'], 3),
         'dy_pct': _safe_list(sig['dy_pct'], 3),
         'div_yield': _safe_list(sig['div_yield'], 2),
         'cn10y': _safe_list(sig['cn10y'], 2),
@@ -184,7 +181,6 @@ def export(output_path):
     hold_raw = fetch_480081_daily()
     if len(hold_raw) < 400:
         raise ValueError(f'480081全收益数据只拉到{len(hold_raw)}条, 远少于预期')
-    pe = fetch_csindex_daily_pe()
     cn10y = fetch_cn10y()
     try:
         idle_price = fetch_511260_close(count=2500)
@@ -193,7 +189,14 @@ def export(output_path):
         idle_price = None
 
     hold_price = hold_raw['close'].reindex(raw.index).ffill().bfill()
-    factors = build_factors(raw['close'], hold_price, pe, cn10y)
+    factors = build_factors(raw['close'], hold_price, cn10y)
+    latest = factors.iloc[-1]
+    missing = [column for column in ('cn10y',) if pd.isna(latest[column])]
+    if missing:
+        raise ValueError(
+            f'关键估值/利率数据未覆盖最新交易日 {factors.index[-1].date()}: {missing}; '
+            '拒绝使用过期数据继续发布'
+        )
     sig = run_factor_strategy(factors)
     eq, reb = weighted_backtest(sig, idle_price=idle_price, fee_rate=FEE_RATE, min_fee=FEE_MIN)
 
@@ -211,13 +214,13 @@ def export(output_path):
     beijing_now = datetime.now(timezone(timedelta(hours=8)))
     payload = {
         'meta': {
-            'strategy': '估值分位+波动率目标+股息率-央行利率差',
+            'strategy': '股息率分位+波动率目标+股息率-央行利率差',
             'fee_rate': FEE_RATE,
             'min_fee': FEE_MIN,
             'updated_at': beijing_now.isoformat(),
             'as_of_date': sig2.index[-1].strftime('%Y-%m-%d'),
             'return_basis': '480081全收益口径(159263含股息再投资代理), 空仓511260',
-            'valuation_basis': '980081自身股息率 + 中证红利PE代理(000922)',
+            'valuation_basis': '980081自身近12个月股息率分位',
             'train': train,
             'test': test,
             'full': full,

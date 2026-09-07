@@ -15,25 +15,35 @@ def _fixture(n=800):
     t = np.arange(n)
     price = pd.Series(1000 + t * 1.5, index=dates)
     hold = pd.Series(1000 + t * 1.5, index=dates) * (1 + 0.2 * t / n)
-    pe = pd.Series(14 - 6 * t / n, index=dates)
     cn10y = pd.Series(np.full(n, 2.0), index=dates)
     idle = pd.Series(np.full(n, 100.0), index=dates)
-    return price, hold, pe, cn10y, idle
+    return price, hold, cn10y, idle
 
 
 def test_build_factors_columns_and_no_lookahead():
-    price, hold, pe, cn10y, idle = _fixture()
-    df = build_factors(price, hold, pe, cn10y)
-    for col in ('div_yield', 'spread', 'pe_pct', 'dy_pct', 'value_score', 'realized_vol', 'vol_scale'):
+    price, hold, cn10y, idle = _fixture()
+    df = build_factors(price, hold, cn10y)
+    for col in ('div_yield', 'spread', 'dy_pct', 'value_score', 'realized_vol', 'vol_scale'):
         assert col in df.columns
-    # 第一个有效值出现在预热期之后, 且pe_pct应只依赖历史数据
-    assert df['pe_pct'].first_valid_index() is not None
+    # 第一个有效值出现在预热期之后, 且股息率分位只依赖历史数据
+    assert df['dy_pct'].first_valid_index() is not None
     assert df['div_yield'].first_valid_index() > df.index[250]
 
 
+def test_build_factors_does_not_forward_fill_past_source_end():
+    price, hold, cn10y, idle = _fixture(n=800)
+    cn10y = cn10y.loc[:cn10y.index[500]]
+
+    df = build_factors(price, hold, cn10y)
+
+    assert df.loc[cn10y.index[-1], 'cn10y'] == cn10y.iloc[-1]
+    assert df.loc[price.index[501]:, 'cn10y'].isna().all()
+    assert df.loc[price.index[501]:, 'spread'].isna().all()
+
+
 def test_run_factor_strategy_state_machine():
-    price, hold, pe, cn10y, idle = _fixture()
-    df = build_factors(price, hold, pe, cn10y)
+    price, hold, cn10y, idle = _fixture()
+    df = build_factors(price, hold, cn10y)
     sig = run_factor_strategy(df, PARAMS)
     assert {'regime', 'target_weight', 'weight'}.issubset(sig.columns)
     # 状态只能是0/1, 权重在[0,1]
@@ -47,9 +57,10 @@ def test_run_factor_strategy_state_machine():
 
 
 def test_weighted_backtest_and_metrics():
-    price, hold, pe, cn10y, idle = _fixture(n=1200)
-    df = build_factors(price, hold, pe, cn10y)
-    sig = run_factor_strategy(df, PARAMS)
+    price, hold, cn10y, idle = _fixture(n=1200)
+    df = build_factors(price, hold, cn10y)
+    test_params = dict(PARAMS, value_enter=0.0, spread_enter=-10.0, entry_confirm=1)
+    sig = run_factor_strategy(df, test_params)
     eq, reb = weighted_backtest(sig, idle_price=idle, fee_rate=0.00005, min_fee=0.5)
     assert eq.index.equals(sig.index)
     assert eq.iloc[-1] > 0

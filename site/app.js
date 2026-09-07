@@ -79,12 +79,11 @@ function renderStatusCard(status) {
       <div><span class="k">指数点位</span><br>${status.price_raw}</div>
       <div><span class="k">当前状态</span><br>${holdingText}</div>
       <div><span class="k">便宜度得分</span><br>${status.value_score.toFixed(2)}</div>
-      <div><span class="k">PE分位(代理)</span><br>${(status.pe_pct * 100).toFixed(0)}%</div>
       <div><span class="k">股息率分位</span><br>${(status.dy_pct * 100).toFixed(0)}%</div>
       <div><span class="k">股息率</span><br>${status.div_yield}%</div>
       <div><span class="k">10Y国债</span><br>${status.cn10y}%</div>
       <div><span class="k">息差</span><br>${fmtSigned(status.spread)}</div>
-      <div><span class="k">波动率(60日)</span><br>${status.realized_vol}%</div>
+      <div><span class="k">波动率(55日)</span><br>${status.realized_vol}%</div>
     </div>
     <div class="signal ${status.signal_level}">${status.signal_text}</div>
   `;
@@ -200,7 +199,7 @@ function renderValuationChart(series) {
         textStyle: { color: '#c9d1d9' },
       },
       legend: {
-        data: ['便宜度得分', 'PE分位(代理)', '股息率分位', '息差%'],
+        data: ['便宜度得分', '股息率分位', '息差%'],
         textStyle: { color: '#8b949e' }, top: 0,
       },
       xAxis: { type: 'category', data: dates, ...DARK_AXIS },
@@ -211,7 +210,6 @@ function renderValuationChart(series) {
       dataZoom: [{ type: 'slider', backgroundColor: '#161b22', fillerColor: 'rgba(88,166,255,0.15)' }],
       series: [
         { name: '便宜度得分', type: 'line', data: series.value_score.slice(start), showSymbol: false, yAxisIndex: 0, lineStyle: { width: 2, color: '#3fb950' } },
-        { name: 'PE分位(代理)', type: 'line', data: series.pe_pct.slice(start), showSymbol: false, yAxisIndex: 0, lineStyle: { width: 1, color: '#d29922', opacity: 0.7 } },
         { name: '股息率分位', type: 'line', data: series.dy_pct.slice(start), showSymbol: false, yAxisIndex: 0, lineStyle: { width: 1, color: '#a371f7', opacity: 0.7 } },
         { name: '息差%', type: 'line', data: series.spread.slice(start), showSymbol: false, yAxisIndex: 1, lineStyle: { width: 1.5, color: '#f85149', type: 'dashed' } },
       ],

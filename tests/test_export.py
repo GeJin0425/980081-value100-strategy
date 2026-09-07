@@ -2,6 +2,7 @@ import json
 
 import numpy as np
 import pandas as pd
+import pytest
 
 import pipeline.export as export_mod
 
@@ -26,17 +27,15 @@ def _build_fixture():
     hold_df = df.copy()
     hold_df['open'] = hold_df['close'] = hold_df['high'] = hold_df['low'] = hold_df['close_raw'] = \
         hold_df['high_raw'] = hold_df['low_raw'] = hold
-    pe = pd.Series(8 + 6 * t / n, index=dates, name='pe')
     cn10y = pd.Series(np.full(n, 2.0), index=dates, name='cn10y')
     idle = pd.Series(np.full(n, 100.0), index=dates)
-    return df, hold_df, pe, cn10y, idle
+    return df, hold_df, cn10y, idle
 
 
 def test_export_end_to_end(tmp_path, monkeypatch):
-    price, hold, pe, cn10y, idle = _build_fixture()
+    price, hold, cn10y, idle = _build_fixture()
     monkeypatch.setattr(export_mod, 'fetch_980081_daily', lambda: price)
     monkeypatch.setattr(export_mod, 'fetch_480081_daily', lambda: hold)
-    monkeypatch.setattr(export_mod, 'fetch_csindex_daily_pe', lambda: pe)
     monkeypatch.setattr(export_mod, 'fetch_cn10y', lambda: cn10y)
     monkeypatch.setattr(export_mod, 'fetch_511260_close', lambda count=2500: idle)
     monkeypatch.setattr(export_mod, 'DISPLAY_START', '2018-06-01')
@@ -57,10 +56,21 @@ def test_export_end_to_end(tmp_path, monkeypatch):
     assert payload['meta']['full']['annualized_pct'] is not None
     assert payload['current_status']['date'] == price.index[-1].strftime('%Y-%m-%d')
     assert 'value_score' in payload['current_status']
-    for key in ('dates', 'close', 'weight', 'value_score', 'pe_pct', 'spread',
+    for key in ('dates', 'close', 'weight', 'value_score', 'dy_pct', 'spread',
                 'equity_strategy', 'equity_buyhold'):
         assert key in payload['series']
         assert len(payload['series'][key]) == len(payload['series']['dates'])
     assert 'NaN' not in out_path.read_text(encoding='utf-8')
     assert len(payload['regime_events']) >= 1
     assert len(payload['rebalances']) >= 1
+
+
+def test_export_rejects_stale_factor_source(tmp_path, monkeypatch):
+    price, hold, cn10y, idle = _build_fixture()
+    monkeypatch.setattr(export_mod, 'fetch_980081_daily', lambda: price)
+    monkeypatch.setattr(export_mod, 'fetch_480081_daily', lambda: hold)
+    monkeypatch.setattr(export_mod, 'fetch_cn10y', lambda: cn10y.iloc[:-1])
+    monkeypatch.setattr(export_mod, 'fetch_511260_close', lambda count=2500: idle)
+
+    with pytest.raises(ValueError, match='拒绝使用过期数据'):
+        export_mod.export(str(tmp_path / 'data.json'))
