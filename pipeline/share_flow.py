@@ -68,10 +68,12 @@ def fetch_szse_share_history(fund_code='159263', start='2025-01-01', end=None,
     return result
 
 
-def add_share_flow_indicators(frame, share_col='shares'):
-    """添加5/20日对数份额变化与份额5/20均线状态。"""
+def add_share_flow_indicators(frame, share_col='shares', z_window=252):
+    """添加510880同口径的5/20日份额流和20日份额流Z分数。"""
     if share_col not in frame:
         raise KeyError(f'missing share column: {share_col}')
+    if z_window < 2:
+        raise ValueError('z_window至少为2')
     out = frame.copy()
     shares = pd.to_numeric(out[share_col], errors='coerce').where(lambda x: x > 0)
     log_shares = np.log(shares)
@@ -79,4 +81,7 @@ def add_share_flow_indicators(frame, share_col='shares'):
     out['share_flow_20'] = log_shares.diff(20)
     out['share_ma5'] = shares.rolling(5).mean()
     out['share_ma20'] = shares.rolling(20).mean()
+    mean = out['share_flow_20'].rolling(z_window).mean()
+    std = out['share_flow_20'].rolling(z_window).std(ddof=0)
+    out['flow_z20'] = (out['share_flow_20'] - mean) / std.mask(std.abs() < 1e-12)
     return out

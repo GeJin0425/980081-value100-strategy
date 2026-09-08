@@ -6,13 +6,16 @@
     "sessions": 267,
     "share_source": "深圳证券交易所基金规模日频数据（基金规模(份)）",
     "share_first_million": 441.1,
-    "share_last_million": 6390.1
+    "share_last_million": 6390.1,
+    "flow_z20_first_valid_date": "2026-08-17",
+    "flow_z20_valid_sessions": 16
   },
   "latest": {
     "date": "2026-09-07",
     "shares_million": 6390.1,
     "share_flow_5_pct": 3.39,
     "share_flow_20_pct": 10.52,
+    "flow_z20": -0.95,
     "share_ma_5_above_20": true,
     "volume_ma_5_above_20": false
   },

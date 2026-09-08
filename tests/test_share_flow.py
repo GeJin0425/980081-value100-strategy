@@ -43,11 +43,12 @@ def test_fetch_szse_share_history_filters_and_sorts(monkeypatch):
 
 def test_share_flow_indicators_use_log_changes_and_no_future_data():
     shares = pd.Series([100 * 1.01 ** i for i in range(25)])
-    result = share_flow.add_share_flow_indicators(shares.to_frame('shares'))
+    result = share_flow.add_share_flow_indicators(shares.to_frame('shares'), z_window=3)
 
     assert result['share_flow_5'].iloc[5] == pytest.approx(5 * np.log(1.01))
     assert result['share_flow_20'].iloc[20] == pytest.approx(20 * np.log(1.01))
     assert result['share_ma20'].iloc[:19].isna().all()
+    assert result['flow_z20'].iloc[:22].isna().all()
 
 
 def test_state_signal_executes_at_next_open():
