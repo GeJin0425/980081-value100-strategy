@@ -29,6 +29,7 @@
 - [策略适配与迁移研究](docs/research/2026-09-07-value100-strategy-fit.md)
 - [规则消融与因子筛选](docs/research/2026-09-07-value100-factor-screen.md)
 - [收益增强研究](docs/research/2026-09-07-value100-return-enhancement.md)
+- [159263份额与成交量因子检验](docs/research/2026-09-08-value100-volume-share-factor.md)
 
 ## 本地运行
 

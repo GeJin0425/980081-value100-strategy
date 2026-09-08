@@ -1,0 +1,211 @@
+{
+  "description": "159263官方日度份额与成交量因子；收盘信号，次日开盘成交",
+  "sample": {
+    "start": "2025-08-04",
+    "end": "2026-09-07",
+    "sessions": 267,
+    "share_source": "深圳证券交易所基金规模日频数据（基金规模(份)）",
+    "share_first_million": 441.1,
+    "share_last_million": 6390.1
+  },
+  "latest": {
+    "date": "2026-09-07",
+    "shares_million": 6390.1,
+    "share_flow_5_pct": 3.39,
+    "share_flow_20_pct": 10.52,
+    "share_ma_5_above_20": true,
+    "volume_ma_5_above_20": false
+  },
+  "results": {
+    "buy_hold": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 13.73,
+      "total_return_pct": 15.1,
+      "max_drawdown_pct": -16.55,
+      "sharpe": 0.88,
+      "holding_pct": 100.0,
+      "transactions": 0
+    },
+    "volume_ma_3_10": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 12.67,
+      "total_return_pct": 13.92,
+      "max_drawdown_pct": -10.71,
+      "sharpe": 0.97,
+      "holding_pct": 51.3,
+      "transactions": 59
+    },
+    "share_ma_3_10": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 11.53,
+      "total_return_pct": 12.66,
+      "max_drawdown_pct": -14.09,
+      "sharpe": 0.79,
+      "holding_pct": 82.0,
+      "transactions": 16
+    },
+    "volume_ma_5_20": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": -2.92,
+      "total_return_pct": -3.19,
+      "max_drawdown_pct": -12.76,
+      "sharpe": -0.4,
+      "holding_pct": 57.3,
+      "transactions": 37
+    },
+    "share_ma_5_20": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 9.12,
+      "total_return_pct": 10.01,
+      "max_drawdown_pct": -16.88,
+      "sharpe": 0.59,
+      "holding_pct": 91.4,
+      "transactions": 9
+    },
+    "volume_ma_10_30": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": -5.68,
+      "total_return_pct": -6.19,
+      "max_drawdown_pct": -16.34,
+      "sharpe": -0.61,
+      "holding_pct": 70.8,
+      "transactions": 18
+    },
+    "share_ma_10_30": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 5.3,
+      "total_return_pct": 5.81,
+      "max_drawdown_pct": -16.55,
+      "sharpe": 0.32,
+      "holding_pct": 91.8,
+      "transactions": 3
+    },
+    "volume_ma_10_50": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 6.41,
+      "total_return_pct": 7.02,
+      "max_drawdown_pct": -16.55,
+      "sharpe": 0.42,
+      "holding_pct": 73.8,
+      "transactions": 8
+    },
+    "share_ma_10_50": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 11.11,
+      "total_return_pct": 12.19,
+      "max_drawdown_pct": -16.55,
+      "sharpe": 0.72,
+      "holding_pct": 88.4,
+      "transactions": 1
+    },
+    "volume_ma_20_60": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 9.72,
+      "total_return_pct": 10.67,
+      "max_drawdown_pct": -16.54,
+      "sharpe": 0.66,
+      "holding_pct": 74.5,
+      "transactions": 8
+    },
+    "share_ma_20_60": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 13.02,
+      "total_return_pct": 14.31,
+      "max_drawdown_pct": -16.56,
+      "sharpe": 0.86,
+      "holding_pct": 84.6,
+      "transactions": 1
+    },
+    "share_flow_5_positive": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 2.92,
+      "total_return_pct": 3.19,
+      "max_drawdown_pct": -16.18,
+      "sharpe": 0.14,
+      "holding_pct": 80.5,
+      "transactions": 22
+    },
+    "share_flow_20_positive": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 12.07,
+      "total_return_pct": 13.26,
+      "max_drawdown_pct": -16.55,
+      "sharpe": 0.79,
+      "holding_pct": 93.6,
+      "transactions": 9
+    },
+    "share_volume_ma_5_20": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": -7.62,
+      "total_return_pct": -8.29,
+      "max_drawdown_pct": -13.23,
+      "sharpe": -0.9,
+      "holding_pct": 55.1,
+      "transactions": 35
+    },
+    "ma250_baseline": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 13.2,
+      "total_return_pct": 14.5,
+      "max_drawdown_pct": -7.2,
+      "sharpe": 1.37,
+      "holding_pct": 24.0,
+      "transactions": 5
+    },
+    "ma250_and_share_ma_5_20": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 8.93,
+      "total_return_pct": 9.8,
+      "max_drawdown_pct": -7.56,
+      "sharpe": 0.94,
+      "holding_pct": 20.6,
+      "transactions": 7
+    },
+    "ma250_and_share_flow_20_positive": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 11.06,
+      "total_return_pct": 12.15,
+      "max_drawdown_pct": -7.2,
+      "sharpe": 1.18,
+      "holding_pct": 21.7,
+      "transactions": 7
+    },
+    "ma250_and_volume_ma_5_20": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 5.82,
+      "total_return_pct": 6.37,
+      "max_drawdown_pct": -4.78,
+      "sharpe": 0.69,
+      "holding_pct": 13.5,
+      "transactions": 13
+    },
+    "ma250_or_share_ma_5_20": {
+      "start": "2025-08-04",
+      "end": "2026-09-07",
+      "annualized_pct": 13.39,
+      "total_return_pct": 14.72,
+      "max_drawdown_pct": -16.55,
+      "sharpe": 0.87,
+      "holding_pct": 94.8,
+      "transactions": 7
+    }
+  }
+}
