@@ -1,102 +1,125 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>国证价值100(980081) · 股息率分位+波动率目标+息差策略</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>国证价值100 · MA250策略观察</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=ma250-v1">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <span id="status-dot" class="status-dot"></span>
-    <h1>国证价值100(980081) · 股息率分位+波动率目标+息差策略</h1>
-    <span id="updated-at" class="updated-at"></span>
-  </header>
+  <main class="page-shell">
+    <header class="topbar">
+      <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+      <div class="title-block">
+        <h1>国证价值100 · MA250策略观察</h1>
+        <p>固定510880参数迁移基线 · 收盘信号，下一交易日开盘执行</p>
+      </div>
+      <span id="updated-at" class="updated-at"></span>
+    </header>
 
-  <section class="kpi-row" id="kpi-row"></section>
+    <p id="data-error" class="data-error" role="alert" hidden></p>
 
-  <section class="status-card" id="status-card"></section>
+    <section class="notice">
+      <strong>当前展示的是固定参数研究基线。</strong>
+      收益增强候选仍在观察，尚未作为正式信号。2024-10-29前后的指数编制方法不同。
+    </section>
 
-  <section class="panel" id="panel-main">
-    <h2>价格 &amp; 目标仓位</h2>
-    <div class="chart-toolbar" id="chart-price-ranges">
-      <button class="range-btn active" data-range="all">全部</button>
-      <button class="range-btn" data-range="ytd">YTD</button>
-      <button class="range-btn" data-range="1y">近1年</button>
-      <button class="range-btn" data-range="3y">近3年</button>
-      <button class="range-btn" data-range="5y">近5年</button>
-    </div>
-    <div class="chart" id="chart-price"></div>
-  </section>
+    <section class="kpi-row" id="kpi-row" aria-label="核心回测指标"></section>
 
-  <section class="panel" id="panel-valuation">
-    <h2>股息率分位 &amp; 股息率-利率差</h2>
-    <div class="chart-toolbar" id="valuation-ranges">
-      <button class="range-btn active" data-range="all">全部</button>
-      <button class="range-btn" data-range="ytd">YTD</button>
-      <button class="range-btn" data-range="1y">近1年</button>
-      <button class="range-btn" data-range="3y">近3年</button>
-      <button class="range-btn" data-range="5y">近5年</button>
-    </div>
-    <div class="chart" id="chart-valuation"></div>
-  </section>
+    <section class="status-card" id="status-card" aria-live="polite"></section>
 
-  <section class="panel" id="panel-returns">
-    <h2>区间收益</h2>
-    <div class="chart-toolbar" id="returns-ranges">
-      <button class="range-btn active" data-range="all">全部</button>
-      <button class="range-btn" data-range="ytd">YTD</button>
-      <button class="range-btn" data-range="1y">近1年</button>
-      <button class="range-btn" data-range="3y">近3年</button>
-      <button class="range-btn" data-range="5y">近5年</button>
-    </div>
-    <div class="chart" id="chart-returns"></div>
-    <table class="returns-table" id="returns-table">
-      <thead>
-        <tr>
-          <th>指标</th>
-          <th>数值</th>
-        </tr>
-      </thead>
-      <tbody id="returns-table-body"></tbody>
-    </table>
-  </section>
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>价格、MA250与实际持仓</h2>
+          <p>仓位线来自回测账户的实际持仓市值，不是每天变化的理论目标。</p>
+        </div>
+        <div class="chart-toolbar" id="chart-price-ranges">
+          <button class="range-btn active" data-range="all">全部</button>
+          <button class="range-btn" data-range="ytd">YTD</button>
+          <button class="range-btn" data-range="1y">近1年</button>
+          <button class="range-btn" data-range="3y">近3年</button>
+          <button class="range-btn" data-range="5y">近5年</button>
+        </div>
+      </div>
+      <div class="chart chart-main" id="chart-price"></div>
+    </section>
 
-  <section class="panel" id="panel-periods">
-    <h2>训练集 / 测试集对比</h2>
-    <table class="returns-table" id="periods-table">
-      <thead>
-        <tr>
-          <th>区间</th><th>年化</th><th>最大回撤</th><th>夏普</th>
-          <th>平均仓位</th><th>调仓次数</th><th>超额年化</th>
-        </tr>
-      </thead>
-      <tbody id="periods-table-body"></tbody>
-    </table>
-    <p class="table-note">训练集 2018-01-01 ~ 2022-12-31, 测试集 2023-01-01 ~ 2026-12-31(至今)。买入持有基准为480081全收益。</p>
-  </section>
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>信号指标</h2>
+          <p>MA250偏离度刻画长期趋势位置，RSI14辅助确认超卖和退出。</p>
+        </div>
+        <div class="chart-toolbar" id="indicator-ranges">
+          <button class="range-btn active" data-range="all">全部</button>
+          <button class="range-btn" data-range="ytd">YTD</button>
+          <button class="range-btn" data-range="1y">近1年</button>
+          <button class="range-btn" data-range="3y">近3年</button>
+          <button class="range-btn" data-range="5y">近5年</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-indicators"></div>
+    </section>
 
-  <section class="panel" id="panel-rebalances">
-    <h2>最近调仓记录</h2>
-    <p class="table-note">仓位按波动率目标每日平滑调整, 表中仅记录变动超过容忍度的调仓(佣金万0.5, 单笔最低0.5元)。</p>
-    <table class="trades-table" id="rebalances-table">
-      <thead>
-        <tr>
-          <th>日期</th><th>调仓前</th><th>调仓后</th><th>费用</th>
-        </tr>
-      </thead>
-      <tbody id="rebalances-table-body"></tbody>
-    </table>
-  </section>
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>策略收益与买入持有</h2>
+          <p>持仓收益使用480081全收益指数；空仓配置511260。</p>
+        </div>
+        <div class="chart-toolbar" id="returns-ranges">
+          <button class="range-btn active" data-range="all">全部</button>
+          <button class="range-btn" data-range="ytd">YTD</button>
+          <button class="range-btn" data-range="1y">近1年</button>
+          <button class="range-btn" data-range="3y">近3年</button>
+          <button class="range-btn" data-range="5y">近5年</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-returns"></div>
+      <div class="table-wrap compact-table">
+        <table class="data-table"><tbody id="returns-table-body"></tbody></table>
+      </div>
+    </section>
 
-  <footer class="footer">
-    <p id="data-error" class="data-error" hidden></p>
-    <p>数据来源:国证指数官网(980081价格/480081全收益) + 新浪财经(10Y国债) + 腾讯财经(511260日线) | 每日北京时间15:40自动更新</p>
-    <p>估值口径:980081自身近12个月股息率分位(由全收益/价格推导) + 股息率-10Y国债息差。</p>
-    <p class="disclaimer">本页面为个人量化研究记录,不构成投资建议。历史回测结果不代表未来收益。</p>
-  </footer>
+    <section class="panel">
+      <h2>分阶段验证</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>区间</th><th>策略年化</th><th>最大回撤</th><th>夏普</th>
+              <th>持仓时间</th><th>平仓次数</th><th>买入持有年化</th><th>超额年化</th>
+            </tr>
+          </thead>
+          <tbody id="periods-table-body"></tbody>
+        </table>
+      </div>
+      <p class="table-note">现行方法样本自2024-10-29开始，交易数量很少，应单独看待。</p>
+    </section>
 
-  <script src="app.js"></script>
+    <section class="panel">
+      <h2>最近成交</h2>
+      <p class="table-note">信号在收盘生成，成交日期应为下一交易日；价格是480081全收益合成单位，不是159263真实成交价。</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>信号日</th><th>成交日</th><th>动作</th><th>规则/原因</th><th>合成价格</th><th>收益</th><th>持有天数</th></tr>
+          </thead>
+          <tbody id="trades-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>数据：国证指数官网980081价格指数/480081全收益指数；511260行情用于空仓收益。</p>
+      <p>回测：100单位整手，佣金万0.5、最低0.5元，不含滑点；指数合成成交不等于159263可实现收益。</p>
+      <p class="disclaimer">个人量化研究记录，不构成投资建议。历史回测结果不代表未来收益。</p>
+    </footer>
+  </main>
+  <script src="app.js?v=ma250-v1"></script>
 </body>
 </html>

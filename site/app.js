@@ -1,361 +1,286 @@
+const COLORS = {
+  text: '#c9d1d9', dim: '#8b949e', border: '#30363d', green: '#3fb950',
+  red: '#f85149', blue: '#58a6ff', orange: '#d29922', purple: '#a371f7',
+};
+
 async function main() {
-  let data;
   try {
-    const res = await fetch('./data.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    data = await res.json();
-  } catch (err) {
-    showDataError(`数据加载失败: ${err.message}`);
-    return;
+    const response = await fetch('./data.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    checkStaleness(data.meta.as_of_date);
+    renderTopbar(data);
+    renderKpis(data.meta.periods.full);
+    renderStatus(data.current_status);
+    renderPriceChart(data.series, data.events);
+    renderIndicatorChart(data.series, data.meta.params);
+    renderReturns(data.series);
+    renderPeriods(data.meta.periods);
+    renderTrades(data.trades);
+  } catch (error) {
+    showDataError(`数据加载失败：${error.message}`);
   }
-
-  checkStaleness(data.meta.as_of_date);
-
-  renderTopbar(data);
-  renderKpis(data.meta);
-  renderStatusCard(data.current_status);
-  renderPriceChart(data.series, data.regime_events);
-  renderValuationChart(data.series);
-  renderReturnsPanel(data.series);
-  renderPeriodsTable(data.meta);
-  renderRebalancesTable(data.rebalances);
 }
 
 function showDataError(message) {
-  const el = document.getElementById('data-error');
-  el.textContent = message;
-  el.hidden = false;
+  const element = document.getElementById('data-error');
+  element.textContent = message;
+  element.hidden = false;
 }
 
-const STALENESS_THRESHOLD_DAYS = 4;
-
-function checkStaleness(asOfDate) {
-  const asOf = new Date(`${asOfDate}T00:00:00`);
-  if (isNaN(asOf.getTime())) return;
-  const now = new Date();
-  const diffDays = Math.floor((now.getTime() - asOf.getTime()) / (1000 * 60 * 60 * 24));
-  if (diffDays > STALENESS_THRESHOLD_DAYS) {
-    showDataError(`数据已 ${diffDays} 天未更新,当前显示的可能不是最新信号(数据日期: ${asOfDate})`);
-  }
+function checkStaleness(dateText) {
+  const asOf = new Date(`${dateText}T00:00:00`);
+  if (Number.isNaN(asOf.getTime())) return;
+  const days = Math.floor((Date.now() - asOf.getTime()) / 86400000);
+  if (days > 4) showDataError(`行情已${days}天未更新（数据日期：${dateText}）。`);
 }
 
 function renderTopbar(data) {
-  const dot = document.getElementById('status-dot');
-  dot.classList.add(data.current_status.holding ? 'holding' : 'idle');
+  document.getElementById('status-dot').classList.add(data.current_status.holding ? 'holding' : 'idle');
   document.getElementById('updated-at').textContent =
-    `数据日期 ${data.meta.as_of_date} · 更新于 ${data.meta.updated_at.slice(0, 16).replace('T', ' ')}`;
+    `数据日 ${data.meta.as_of_date} · 更新 ${data.meta.updated_at.slice(0, 16).replace('T', ' ')}`;
 }
 
-function fmtSigned(value, suffix = '%') {
-  const sign = value > 0 ? '+' : '';
-  return `${sign}${value}${suffix}`;
+function signed(value, digits = 2) {
+  const number = Number(value);
+  return `${number > 0 ? '+' : ''}${number.toFixed(digits)}%`;
 }
 
-function renderKpis(meta) {
-  const f = meta.full;
+function tone(value) {
+  return Number(value) > 0 ? 'pos' : Number(value) < 0 ? 'neg' : '';
+}
+
+function renderKpis(full) {
   const cards = [
-    { value: fmtSigned(f.annualized_pct), label: '年化(2013至今·全收益)', signed: true },
-    { value: `${f.max_drawdown_pct}%`, label: '最大回撤', signed: true },
-    { value: f.sharpe.toFixed(2), label: '夏普比率', signed: false },
-    { value: `${f.avg_weight_pct}%`, label: '平均仓位', signed: false },
-    { value: `${f.rebalance_count}次`, label: '调仓次数', signed: false },
-    { value: fmtSigned(f.excess_annualized_pct), label: '超额年化(对480081)', signed: true },
+    [signed(full.annualized_pct), '策略年化 · 2014至今', tone(full.annualized_pct)],
+    [`${full.max_drawdown_pct.toFixed(2)}%`, '最大回撤', 'neg'],
+    [full.sharpe.toFixed(2), '夏普比率', ''],
+    [`${full.holding_pct.toFixed(1)}%`, '价值100持仓时间', ''],
+    [signed(full.buy_hold_annualized_pct), '买入持有年化', tone(full.buy_hold_annualized_pct)],
+    [signed(full.excess_annualized_pct), '超额年化', tone(full.excess_annualized_pct)],
   ];
-  const row = document.getElementById('kpi-row');
-  row.innerHTML = cards.map(c => `
-    <div class="kpi-card">
-      <div class="value ${c.signed ? (parseFloat(c.value) >= 0 ? 'pos' : 'neg') : ''}">${c.value}</div>
-      <div class="label">${c.label}</div>
-    </div>
-  `).join('');
+  document.getElementById('kpi-row').innerHTML = cards.map(([value, label, cls]) => `
+    <article class="kpi-card">
+      <div class="value ${cls}">${value}</div>
+      <div class="label">${label}</div>
+    </article>`).join('');
 }
 
-function renderStatusCard(status) {
-  const card = document.getElementById('status-card');
-  const holdingText = status.holding ? `持有(仓位 ${(status.weight * 100).toFixed(0)}%)` : '空仓(配置511260国债)';
-  card.innerHTML = `
+function renderStatus(status) {
+  const weight = (status.actual_weight * 100).toFixed(1);
+  const bond = (status.bond_weight * 100).toFixed(1);
+  const cash = (status.cash_weight * 100).toFixed(1);
+  document.getElementById('status-card').innerHTML = `
+    <div class="status-header">
+      <div>
+        <span class="eyebrow">当前执行状态</span>
+        <div class="position-title">${status.position_asset}</div>
+      </div>
+      <div class="weight-pill">价值100 ${weight}%</div>
+    </div>
     <div class="status-grid">
-      <div><span class="k">日期</span><br>${status.date}</div>
-      <div><span class="k">指数点位</span><br>${status.price_raw}</div>
-      <div><span class="k">当前状态</span><br>${holdingText}</div>
-      <div><span class="k">便宜度得分</span><br>${status.value_score.toFixed(2)}</div>
-      <div><span class="k">股息率分位</span><br>${(status.dy_pct * 100).toFixed(0)}%</div>
-      <div><span class="k">股息率</span><br>${status.div_yield}%</div>
-      <div><span class="k">10Y国债</span><br>${status.cn10y}%</div>
-      <div><span class="k">息差</span><br>${fmtSigned(status.spread)}</div>
-      <div><span class="k">波动率(55日)</span><br>${status.realized_vol}%</div>
+      <div><span class="k">日期</span><strong>${status.date}</strong></div>
+      <div><span class="k">指数点位</span><strong>${status.price_raw.toFixed(2)}</strong></div>
+      <div><span class="k">实际仓位</span><strong>${weight}%</strong></div>
+      <div><span class="k">国债 / 现金</span><strong>${bond}% / ${cash}%</strong></div>
+      <div><span class="k">MA250</span><strong>${status.ma250.toFixed(2)}</strong></div>
+      <div><span class="k">MA250偏离</span><strong class="${tone(status.deviation_pct)}">${signed(status.deviation_pct)}</strong></div>
+      <div><span class="k">MA250斜率(10日)</span><strong class="${tone(status.ma250_slope_pct)}">${signed(status.ma250_slope_pct)}</strong></div>
+      <div><span class="k">RSI14</span><strong>${status.rsi.toFixed(1)}</strong></div>
+      <div><span class="k">下一步</span><strong>${status.next_action}</strong></div>
     </div>
-    <div class="signal ${status.signal_level}">${status.signal_text}</div>
-  `;
+    <div class="signal ${status.signal_level}">${status.signal_text}</div>`;
 }
 
-const DARK_AXIS = {
-  axisLine: { lineStyle: { color: '#21262d' } },
-  axisLabel: { color: '#8b949e' },
-  splitLine: { lineStyle: { color: '#161b22' } },
+const AXIS = {
+  axisLine: { lineStyle: { color: COLORS.border } },
+  axisLabel: { color: COLORS.dim },
+  splitLine: { lineStyle: { color: '#1f252d' } },
 };
 
-function baseGrid() {
-  return { left: 56, right: 64, top: 32, bottom: 40 };
+function grid() {
+  return { left: 58, right: 66, top: 44, bottom: 48 };
 }
 
-function isoYearsAgo(dateStr, years) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  return new Date(Date.UTC(y - years, m - 1, d)).toISOString().slice(0, 10);
+function yearsAgo(dateText, years) {
+  const [year, month, day] = dateText.split('-').map(Number);
+  return new Date(Date.UTC(year - years, month - 1, day)).toISOString().slice(0, 10);
 }
 
-function startIndexForRange(allDates, range) {
-  const lastDate = allDates[allDates.length - 1] ?? '';
-  if (!lastDate) return 0;
-  let startDate;
-  if (range === 'ytd') startDate = `${lastDate.slice(0, 4)}-01-01`;
-  else if (range === '1y') startDate = isoYearsAgo(lastDate, 1);
-  else if (range === '3y') startDate = isoYearsAgo(lastDate, 3);
-  else if (range === '5y') startDate = isoYearsAgo(lastDate, 5);
-  else return 0;
-  const idx = allDates.findIndex(d => d >= startDate);
-  return idx === -1 ? 0 : idx;
+function rangeStart(dates, range) {
+  const last = dates.at(-1);
+  if (!last || range === 'all') return 0;
+  const startDate = range === 'ytd' ? `${last.slice(0, 4)}-01-01`
+    : yearsAgo(last, Number.parseInt(range, 10));
+  const index = dates.findIndex(date => date >= startDate);
+  return index < 0 ? 0 : index;
 }
 
-function setupRangeButtons(selector, apply) {
-  const buttons = document.querySelectorAll(`${selector} .range-btn`);
-  buttons.forEach(btn => btn.addEventListener('click', () => apply(btn.dataset.range)));
-  return buttons;
+function bindRanges(selector, apply) {
+  const buttons = [...document.querySelectorAll(`${selector} .range-btn`)];
+  buttons.forEach(button => button.addEventListener('click', () => {
+    apply(button.dataset.range);
+    buttons.forEach(item => item.classList.toggle('active', item === button));
+  }));
+  buttons.forEach(button => button.classList.toggle('active', button.dataset.range === 'all'));
+  apply('all');
+}
+
+function commonTooltip() {
+  return {
+    trigger: 'axis', backgroundColor: '#161b22', borderColor: COLORS.border,
+    textStyle: { color: COLORS.text },
+  };
 }
 
 function renderPriceChart(series, events) {
   const chart = echarts.init(document.getElementById('chart-price'));
-  const allDates = series.dates;
-  const enterPoints = events.filter(e => e.action === '进入持仓').map(e => ({
-    coord: [e.date, null], value: '买入', itemStyle: { color: '#3fb950' },
-  }));
-  const exitPoints = events.filter(e => e.action === '退出持仓').map(e => ({
-    coord: [e.date, null], value: '卖出', itemStyle: { color: '#f85149' },
-  }));
-
-  function buildOption(start) {
-    const dates = allDates.slice(start);
-    const firstDate = dates[0] ?? '';
-    const points = [...enterPoints, ...exitPoints]
-      .filter(p => p.coord[0] >= firstDate)
-      .map(p => ({ ...p, coord: [p.coord[0], p.value === '买入' ? 0 : 100] }));
+  const build = start => {
+    const dates = series.dates.slice(start);
+    const firstDate = dates[0] || '';
+    const showEventLabels = dates.length <= 400;
+    const marks = events.filter(event => event.date >= firstDate).map(event => ({
+      name: event.label,
+      coord: [event.date, event.index_price],
+      value: event.label,
+      symbol: event.action === 'BUY' ? 'pin' : 'pin',
+      symbolRotate: event.action === 'BUY' ? 0 : 180,
+      itemStyle: { color: event.action === 'BUY' ? COLORS.green : COLORS.red },
+      label: { show: showEventLabels, color: COLORS.text, formatter: event.label },
+    }));
     return {
-      backgroundColor: 'transparent',
-      grid: baseGrid(),
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: '#161b22',
-        borderColor: '#21262d',
-        textStyle: { color: '#c9d1d9' },
-      },
-      legend: { data: ['980081价格', '目标仓位%', '进入持仓', '退出持仓'], textStyle: { color: '#8b949e' }, top: 0 },
-      xAxis: { type: 'category', data: dates, ...DARK_AXIS },
+      animation: false, backgroundColor: 'transparent', grid: grid(), tooltip: commonTooltip(),
+      legend: { data: ['980081价格', 'MA250', '实际持仓%'], textStyle: { color: COLORS.dim }, top: 4 },
+      xAxis: { type: 'category', data: dates, ...AXIS },
       yAxis: [
-        { type: 'value', scale: true, name: '点位', ...DARK_AXIS },
-        { type: 'value', min: 0, max: 100, name: '仓位%', axisLabel: { color: '#8b949e', formatter: '{value}%' }, splitLine: { show: false } },
+        { type: 'value', scale: true, name: '点位', ...AXIS },
+        { type: 'value', min: 0, max: 100, name: '持仓%', axisLabel: { color: COLORS.dim, formatter: '{value}%' }, splitLine: { show: false } },
       ],
-      dataZoom: [{ type: 'slider', backgroundColor: '#161b22', fillerColor: 'rgba(88,166,255,0.15)' }],
+      dataZoom: [{ type: 'slider', height: 18, bottom: 8, borderColor: COLORS.border, fillerColor: 'rgba(88,166,255,.16)' }],
       series: [
         {
           name: '980081价格', type: 'line', data: series.close.slice(start), showSymbol: false,
-          lineStyle: { width: 1.5, color: '#c9d1d9' }, yAxisIndex: 0,
+          lineStyle: { width: 1.5, color: COLORS.text }, yAxisIndex: 0,
+          markPoint: { symbolSize: showEventLabels ? 28 : 10, data: marks },
         },
+        { name: 'MA250', type: 'line', data: series.ma250.slice(start), showSymbol: false, connectNulls: true, lineStyle: { width: 1.6, color: COLORS.orange } },
         {
-          name: '目标仓位%', type: 'line', data: series.target_weight.slice(start).map(v => v === null ? null : v * 100),
-          showSymbol: false, yAxisIndex: 1, lineStyle: { width: 2, color: '#58a6ff' },
-          areaStyle: { color: 'rgba(88,166,255,0.18)' },
-          markPoint: {
-            symbolSize: 16, data: points,
-            label: { show: true, formatter: (p) => p.value, position: 'top', color: '#c9d1d9' },
-          },
+          name: '实际持仓%', type: 'line', step: 'start', yAxisIndex: 1, showSymbol: false,
+          data: series.actual_weight.slice(start).map(value => value === null ? null : value * 100),
+          lineStyle: { width: 2, color: COLORS.green }, areaStyle: { color: 'rgba(63,185,80,.08)' },
         },
       ],
     };
-  }
-
-  let buttons;
-  function applyRange(range) {
-    chart.setOption(buildOption(startIndexForRange(allDates, range)), { notMerge: true });
-    buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.range === range));
-  }
-  buttons = setupRangeButtons('#chart-price-ranges', applyRange);
-  applyRange('all');
+  };
+  bindRanges('#chart-price-ranges', range => chart.setOption(build(rangeStart(series.dates, range)), { notMerge: true }));
   window.addEventListener('resize', () => chart.resize());
 }
 
-function renderValuationChart(series) {
-  const chart = echarts.init(document.getElementById('chart-valuation'));
-  const allDates = series.dates;
-
-  function buildOption(start) {
-    const dates = allDates.slice(start);
-    return {
-      backgroundColor: 'transparent',
-      grid: baseGrid(),
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: '#161b22',
-        borderColor: '#21262d',
-        textStyle: { color: '#c9d1d9' },
+function renderIndicatorChart(series, params) {
+  const chart = echarts.init(document.getElementById('chart-indicators'));
+  const build = start => ({
+    animation: false, backgroundColor: 'transparent', grid: grid(), tooltip: commonTooltip(),
+    legend: { data: ['MA250偏离%', 'RSI14'], textStyle: { color: COLORS.dim }, top: 4 },
+    xAxis: { type: 'category', data: series.dates.slice(start), ...AXIS },
+    yAxis: [
+      { type: 'value', name: '偏离%', ...AXIS, axisLabel: { color: COLORS.dim, formatter: '{value}%' } },
+      { type: 'value', min: 0, max: 100, name: 'RSI', axisLabel: { color: COLORS.dim }, splitLine: { show: false } },
+    ],
+    dataZoom: [{ type: 'slider', height: 18, bottom: 8, borderColor: COLORS.border, fillerColor: 'rgba(88,166,255,.16)' }],
+    series: [
+      {
+        name: 'MA250偏离%', type: 'line', data: series.deviation_pct.slice(start), showSymbol: false,
+        lineStyle: { color: COLORS.blue, width: 1.5 },
+        markLine: { silent: true, symbol: 'none', label: { color: COLORS.dim }, data: [
+          { yAxis: params.b1, name: 'b1' }, { yAxis: params.b2, name: 'b2' },
+          { yAxis: params.s1, name: 's1' },
+        ] },
       },
-      legend: {
-        data: ['便宜度得分', '股息率分位', '息差%'],
-        textStyle: { color: '#8b949e' }, top: 0,
+      {
+        name: 'RSI14', type: 'line', yAxisIndex: 1, data: series.rsi.slice(start), showSymbol: false,
+        lineStyle: { color: COLORS.purple, width: 1.3 },
+        markLine: { silent: true, symbol: 'none', label: { color: COLORS.dim }, data: [
+          { yAxis: params.b2r, name: '买入确认' }, { yAxis: params.s2r, name: '卖出确认' },
+        ] },
       },
-      xAxis: { type: 'category', data: dates, ...DARK_AXIS },
-      yAxis: [
-        { type: 'value', min: 0, max: 1, name: '分位', ...DARK_AXIS },
-        { type: 'value', name: '息差%', axisLabel: { color: '#8b949e', formatter: '{value}%' }, splitLine: { show: false } },
-      ],
-      dataZoom: [{ type: 'slider', backgroundColor: '#161b22', fillerColor: 'rgba(88,166,255,0.15)' }],
-      series: [
-        { name: '便宜度得分', type: 'line', data: series.value_score.slice(start), showSymbol: false, yAxisIndex: 0, lineStyle: { width: 2, color: '#3fb950' } },
-        { name: '股息率分位', type: 'line', data: series.dy_pct.slice(start), showSymbol: false, yAxisIndex: 0, lineStyle: { width: 1, color: '#a371f7', opacity: 0.7 } },
-        { name: '息差%', type: 'line', data: series.spread.slice(start), showSymbol: false, yAxisIndex: 1, lineStyle: { width: 1.5, color: '#f85149', type: 'dashed' } },
-      ],
-    };
-  }
-
-  let buttons;
-  function applyRange(range) {
-    chart.setOption(buildOption(startIndexForRange(allDates, range)), { notMerge: true });
-    buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.range === range));
-  }
-  buttons = setupRangeButtons('#valuation-ranges', applyRange);
-  applyRange('all');
+    ],
+  });
+  bindRanges('#indicator-ranges', range => chart.setOption(build(rangeStart(series.dates, range)), { notMerge: true }));
   window.addEventListener('resize', () => chart.resize());
 }
 
-function toneOf(value) {
-  return value > 0 ? 'pos' : value < 0 ? 'neg' : '';
+function normalizedReturn(values) {
+  const base = values.find(value => value !== null && value !== undefined);
+  return values.map(value => value === null || value === undefined ? null : (value / base - 1) * 100);
 }
 
-function renderReturnsPanel(series) {
+function intervalStats(series, start) {
+  const strategy = series.equity_strategy.slice(start);
+  const benchmark = series.equity_buyhold.slice(start);
+  const strategyReturn = (strategy.at(-1) / strategy[0] - 1) * 100;
+  const benchmarkReturn = (benchmark.at(-1) / benchmark[0] - 1) * 100;
+  let peak = strategy[0];
+  let drawdown = 0;
+  strategy.forEach(value => { peak = Math.max(peak, value); drawdown = Math.min(drawdown, (value / peak - 1) * 100); });
+  const avgWeight = series.actual_weight.slice(start).reduce((sum, value) => sum + value, 0) / strategy.length * 100;
+  return [
+    ['策略区间收益', signed(strategyReturn, 1), tone(strategyReturn)],
+    ['买入持有收益', signed(benchmarkReturn, 1), tone(benchmarkReturn)],
+    ['区间超额收益', signed(strategyReturn - benchmarkReturn, 1), tone(strategyReturn - benchmarkReturn)],
+    ['区间最大回撤', signed(drawdown, 1), 'neg'],
+    ['平均实际持仓', `${avgWeight.toFixed(1)}%`, ''],
+  ];
+}
+
+function renderReturns(series) {
   const chart = echarts.init(document.getElementById('chart-returns'));
-  const tableBody = document.getElementById('returns-table-body');
-  const allDates = series.dates;
-
-  function buildChartOption(start) {
-    const dates = allDates.slice(start);
-    const eq = series.equity_strategy.slice(start);
-    const bh = series.equity_buyhold.slice(start);
-    const eq0 = eq[0];
-    const bh0 = bh[0];
-    const toReturn = (arr, base) => arr.map(v => (v === null || v === undefined ? null : (v / base - 1) * 100));
-
-    return {
-      backgroundColor: 'transparent',
-      grid: baseGrid(),
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: '#161b22',
-        borderColor: '#21262d',
-        textStyle: { color: '#c9d1d9' },
-        valueFormatter: (value) => (value === null || value === undefined ? '—' : `${Number(value).toFixed(1)}%`),
-      },
-      legend: { data: ['因子策略', '无脑持有480081(全收益)'], textStyle: { color: '#8b949e' }, top: 0 },
-      xAxis: { type: 'category', data: dates, ...DARK_AXIS },
-      yAxis: { type: 'value', scale: true, ...DARK_AXIS, axisLabel: { color: '#8b949e', formatter: '{value}%' } },
+  const table = document.getElementById('returns-table-body');
+  const apply = range => {
+    const start = rangeStart(series.dates, range);
+    chart.setOption({
+      animation: false, backgroundColor: 'transparent', grid: grid(), tooltip: commonTooltip(),
+      legend: { data: ['MA250策略', '买入持有480081'], textStyle: { color: COLORS.dim }, top: 4 },
+      xAxis: { type: 'category', data: series.dates.slice(start), ...AXIS },
+      yAxis: { type: 'value', scale: true, ...AXIS, axisLabel: { color: COLORS.dim, formatter: '{value}%' } },
+      dataZoom: [{ type: 'slider', height: 18, bottom: 8, borderColor: COLORS.border, fillerColor: 'rgba(88,166,255,.16)' }],
       series: [
-        {
-          name: '因子策略', type: 'line', data: toReturn(eq, eq0), showSymbol: false,
-          lineStyle: { width: 2, color: '#3fb950' },
-          areaStyle: { color: 'rgba(63,185,80,0.08)' },
-        },
-        {
-          name: '无脑持有480081(全收益)', type: 'line', data: toReturn(bh, bh0), showSymbol: false,
-          lineStyle: { width: 1.5, color: '#8b949e', type: 'dashed' },
-        },
+        { name: 'MA250策略', type: 'line', data: normalizedReturn(series.equity_strategy.slice(start)), showSymbol: false, lineStyle: { color: COLORS.green, width: 2 } },
+        { name: '买入持有480081', type: 'line', data: normalizedReturn(series.equity_buyhold.slice(start)), showSymbol: false, lineStyle: { color: COLORS.dim, width: 1.4, type: 'dashed' } },
       ],
-    };
-  }
-
-  function periodRows(start) {
-    const dates = series.dates;
-    const startDate = dates[start];
-    const endDate = dates[dates.length - 1];
-    const eq = series.equity_strategy.slice(start);
-    const bh = series.equity_buyhold.slice(start);
-    const stratFirst = eq[0];
-    const stratFinal = eq[eq.length - 1];
-    const bhFirst = bh[0];
-    const bhFinal = bh[bh.length - 1];
-    const stratRet = (stratFinal / stratFirst - 1) * 100;
-    const bhRet = (bhFinal / bhFirst - 1) * 100;
-    const excess = stratRet - bhRet;
-    const years = (Date.parse(endDate) - Date.parse(startDate)) / (365.25 * 24 * 3600 * 1000);
-    const annualized = years > 0 ? (Math.pow(stratFinal / stratFirst, 1 / years) - 1) * 100 : null;
-
-    let peak = eq[0];
-    let maxDd = 0;
-    for (const v of eq) {
-      if (v > peak) peak = v;
-      const dd = (v - peak) / peak * 100;
-      if (dd < maxDd) maxDd = dd;
-    }
-    const avgWeight = series.target_weight.slice(start)
-      .filter(v => v !== null && v !== undefined).reduce((a, b) => a + b, 0)
-      / Math.max(1, series.target_weight.slice(start).filter(v => v !== null && v !== undefined).length) * 100;
-
-    return [
-      { label: '区间起点', value: startDate },
-      { label: '区间终点', value: endDate },
-      { label: '因子策略收益', value: fmtSigned(stratRet.toFixed(1)), tone: toneOf(stratRet) },
-      { label: '买入持有收益(480081全收益)', value: fmtSigned(bhRet.toFixed(1)), tone: toneOf(bhRet) },
-      { label: '超额收益', value: fmtSigned(excess.toFixed(1)), tone: toneOf(excess) },
-      { label: '策略年化', value: annualized === null ? '—' : fmtSigned(annualized.toFixed(1)), tone: annualized === null ? '' : toneOf(annualized) },
-      { label: '最大回撤(策略)', value: fmtSigned(maxDd.toFixed(1)), tone: toneOf(maxDd) },
-      { label: '平均仓位', value: `${avgWeight.toFixed(0)}%` },
-    ];
-  }
-
-  let buttons;
-  function applyRange(range) {
-    const start = startIndexForRange(allDates, range);
-    chart.setOption(buildChartOption(start), { notMerge: true });
-    tableBody.innerHTML = periodRows(start).map(row => `
-      <tr>
-        <td>${row.label}</td>
-        <td${row.tone ? ` class="${row.tone}"` : ''}>${row.value}</td>
-      </tr>
-    `).join('');
-    buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.range === range));
-  }
-  buttons = setupRangeButtons('#returns-ranges', applyRange);
-  applyRange('all');
+    }, { notMerge: true });
+    table.innerHTML = intervalStats(series, start).map(([label, value, cls]) => `<tr><td>${label}</td><td class="${cls}">${value}</td></tr>`).join('');
+  };
+  bindRanges('#returns-ranges', apply);
   window.addEventListener('resize', () => chart.resize());
 }
 
-function renderPeriodsTable(meta) {
-  const tbody = document.getElementById('periods-table-body');
-  const labels = { full: '全样本(2013至今)', train: '训练集(2018-2022)', test: '测试集(2023至今)' };
-  tbody.innerHTML = ['full', 'train', 'test'].map(key => {
-    const m = meta[key];
-    if (!m) return '';
-    return `
-      <tr>
-        <td>${labels[key]}</td>
-        <td>${fmtSigned(m.annualized_pct)}</td>
-        <td class="${toneOf(m.max_drawdown_pct)}">${m.max_drawdown_pct}%</td>
-        <td>${m.sharpe.toFixed(2)}</td>
-        <td>${m.avg_weight_pct}%</td>
-        <td>${m.rebalance_count}</td>
-        <td class="${toneOf(m.excess_annualized_pct)}">${fmtSigned(m.excess_annualized_pct)}</td>
-      </tr>`;
+function renderPeriods(periods) {
+  const labels = {
+    full: '全样本（2014至今）', train: '训练观察（2018—2022）',
+    test: '样本外观察（2023至今）', current_methodology: '现行编制方法（2024-10-29至今）',
+  };
+  document.getElementById('periods-table-body').innerHTML = Object.entries(labels).map(([key, label]) => {
+    const value = periods[key];
+    return `<tr>
+      <td>${label}</td><td>${signed(value.annualized_pct)}</td>
+      <td class="neg">${value.max_drawdown_pct.toFixed(2)}%</td><td>${value.sharpe.toFixed(2)}</td>
+      <td>${value.holding_pct.toFixed(1)}%</td><td>${value.closed_trades}</td>
+      <td>${signed(value.buy_hold_annualized_pct)}</td>
+      <td class="${tone(value.excess_annualized_pct)}">${signed(value.excess_annualized_pct)}</td>
+    </tr>`;
   }).join('');
 }
 
-function renderRebalancesTable(rebalances) {
-  const tbody = document.getElementById('rebalances-table-body');
-  const rows = rebalances.slice(-30).reverse();
-  tbody.innerHTML = rows.map(r => `
+function renderTrades(trades) {
+  const rows = trades.slice(-24).reverse();
+  document.getElementById('trades-table-body').innerHTML = rows.length ? rows.map(trade => `
     <tr>
-      <td>${r.date}</td>
-      <td>${(r.weight_from * 100).toFixed(0)}%</td>
-      <td>${(r.weight_to * 100).toFixed(0)}%</td>
-      <td>¥${r.fee.toFixed(2)}</td>
-    </tr>
-  `).join('');
+      <td>${trade.signal_date}</td><td>${trade.date}</td>
+      <td class="${trade.action === 'BUY' ? 'pos' : 'neg'}">${trade.action === 'BUY' ? '买入' : '卖出'}</td>
+      <td class="reason-cell">${trade.rule}</td><td>${trade.price.toFixed(3)}</td>
+      <td class="${trade.pnl_pct === null ? '' : tone(trade.pnl_pct)}">${trade.pnl_pct === null ? '—' : signed(trade.pnl_pct)}</td>
+      <td>${trade.hold_days === null ? '—' : `${trade.hold_days}天`}</td>
+    </tr>`).join('') : '<tr><td colspan="7">暂无成交记录</td></tr>';
 }
 
 document.addEventListener('DOMContentLoaded', main);

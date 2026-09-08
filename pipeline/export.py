@@ -1,8 +1,8 @@
 """生成线上 dashboard 的 data.json。
 
-策略: 股息率分位 + 波动率目标 + 股息率-央行利率差。
-收益口径: 持仓按480081全收益(159263含股息再投资代理), 空仓按511260十年国债ETF。
-费率: 佣金万0.5, 单笔最低0.5元, 调仓容忍度避免微小调仓。
+看板使用固定的510880 MA250/RSI迁移基线：980081收盘生成信号，下一交易日
+开盘成交480081全收益合成单位，空仓配置511260。收益增强候选只保留在研究报告，
+避免把尚未充分验证的组合包装成正式信号。
 """
 
 import json
@@ -12,34 +12,30 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-from .factor_strategy import (
-    PARAMS,
-    TEST_END,
-    TEST_START,
-    TRAIN_END,
-    TRAIN_START,
-    build_factors,
-    metrics,
-    run_factor_strategy,
-    weighted_backtest,
-)
-from .fetch import (
-    fetch_480081_daily,
-    fetch_511260_close,
-    fetch_cn10y,
-    fetch_980081_daily,
+from .fetch import fetch_480081_daily, fetch_511260_qfq, fetch_980081_daily
+from .indicators import add_indicators
+from .ma250_transfer_research import (
+    PARAMS_510880,
+    _normalize_total_return,
+    buy_and_hold,
+    metrics as transfer_metrics,
+    simulate_transfer,
+    trade_summary,
 )
 
 DISPLAY_START = '2018-01-01'
-FULL_START = '2013-01-01'
-
-# 真实交易费率: 佣金万0.5(0.005%), 单笔最低0.5元, ETF免印花税
+FULL_START = '2014-01-01'
+TRAIN_START = '2018-01-01'
+TRAIN_END = '2022-12-31'
+TEST_START = '2023-01-01'
+TEST_END = '2026-12-31'
+REVISION_DATE = '2024-10-29'
 FEE_RATE = 0.00005
 FEE_MIN = 0.5
 
-# 兼容旧MA250调优工具
+
+# 兼容旧MA250调优工具。
 def compute_stats(df2, eq2, sells, hold_series=None):
-    """旧MA250策略统计(保留给 tune.py/full_tune.py 使用)。"""
     first_equity = eq2['equity'].iloc[0]
     final = eq2['equity'].iloc[-1]
     years = (eq2.index[-1] - eq2.index[0]).days / 365.25
@@ -68,7 +64,6 @@ def compute_stats(df2, eq2, sells, hold_series=None):
 
 
 def compute_holding_pct(buys, sells, df2):
-    """旧MA250策略持仓占比(保留给 tune.py/full_tune.py 使用)。"""
     hold_days = (df2.index[-1] - df2.index[0]).days
     if hold_days <= 0:
         return 0.0
@@ -83,158 +78,223 @@ def _safe_list(series, ndigits=None):
     return [None if pd.isna(v) else float(v) for v in s]
 
 
-def build_current_status(sig):
-    latest = sig.iloc[-1]
-    holding = bool(latest['regime'] == 1)
-    weight = float(latest['weight'])
-    value_score = float(latest['value_score'])
-    spread = float(latest['spread'])
+def _align_idle(idle, index):
+    aligned = idle.reindex(index).copy()
+    if idle.empty:
+        return aligned
+    inside = (aligned.index >= idle.index[0]) & (aligned.index <= idle.index[-1])
+    aligned.loc[inside, ['open', 'close']] = aligned.loc[inside, ['open', 'close']].ffill()
+    return aligned
 
-    if holding:
-        if weight >= 0.9:
-            signal_text, signal_level = '持有价值100 | 估值仍便宜, 目标仓位高', 'buy'
-        elif weight >= 0.5:
-            signal_text, signal_level = '持有价值100 | 波动率目标降仓中', 'neutral'
-        else:
-            signal_text, signal_level = '持有价值100 | 波动率高, 仓位已压缩', 'watch'
+
+def _closed_trade_count(fills):
+    if fills.empty:
+        return 0
+    sells = fills[fills['action'] == 'SELL']
+    return int(sells['closed'].eq(True).sum()) if 'closed' in sells else len(sells)
+
+
+def _window_result(signal, traded, idle, start, end=None):
+    s = signal.loc[start:end]
+    t = traded.reindex(s.index)
+    i = idle.reindex(s.index)
+    if len(s) < 60:
+        return None
+    equity, fills, _ = simulate_transfer(s, t, i)
+    hold = buy_and_hold(t)
+    result = transfer_metrics(equity['equity'])
+    benchmark = transfer_metrics(hold)
+    summary = trade_summary(equity, fills)
+    result.update({
+        'start': str(s.index[0].date()),
+        'end': str(s.index[-1].date()),
+        'holding_pct': summary['holding_pct'],
+        'closed_trades': _closed_trade_count(fills),
+        'buy_hold_annualized_pct': benchmark['annualized_pct'],
+        'buy_hold_max_drawdown_pct': benchmark['max_drawdown_pct'],
+        'excess_annualized_pct': round(
+            result['annualized_pct'] - benchmark['annualized_pct'], 2
+        ),
+    })
+    return result
+
+
+def _latest_pending(signals, latest_date):
+    if signals.empty:
+        return None
+    row = signals.iloc[-1]
+    if pd.Timestamp(row['date']) != pd.Timestamp(latest_date):
+        return None
+    return {'action': row['action'], 'reason': row['reason']}
+
+
+def build_current_status(signal, equity, signals, traded, idle):
+    date = signal.index[-1]
+    row = signal.iloc[-1]
+    account = equity.iloc[-1]
+    total = float(account['equity'])
+    risk_value = float(account['shares']) * float(traded.at[date, 'close'])
+    bond_value = 0.0
+    if account['bonds'] and date in idle.index and pd.notna(idle.at[date, 'close']):
+        bond_value = float(account['bonds']) * float(idle.at[date, 'close'])
+    risk_weight = risk_value / total if total else 0.0
+    bond_weight = bond_value / total if total else 0.0
+    pending = _latest_pending(signals, date)
+
+    if pending:
+        action_cn = '买入' if pending['action'] == 'BUY' else '卖出'
+        signal_text = f'今日收盘触发{action_cn}：{pending["reason"]}；下一交易日开盘执行'
+        signal_level = 'buy' if pending['action'] == 'BUY' else 'sell'
+        next_action = f'下一交易日开盘{action_cn}'
+    elif account['shares'] > 0:
+        signal_text = '持有价值100｜等待固定MA250/RSI卖出条件'
+        signal_level = 'neutral'
+        next_action = '继续持有'
     else:
-        if value_score >= PARAMS['value_enter'] and spread >= PARAMS['spread_enter']:
-            signal_text, signal_level = '空仓国债 | 即将满足买入条件', 'watch'
-        else:
-            signal_text, signal_level = '空仓国债 | 估值偏贵, 等待便宜', 'neutral'
+        signal_text = '持有511260国债｜等待b1/b2/b3买入条件'
+        signal_level = 'watch'
+        next_action = '继续等待'
 
     return {
-        'holding': holding,
-        'position_asset': '980081(480081全收益)' if holding else '511260',
-        'date': sig.index[-1].strftime('%Y-%m-%d'),
-        'price_raw': round(float(latest['close']), 3),
-        'weight': round(weight, 3),
-        'regime': int(latest['regime']),
-        'value_score': round(value_score, 3),
-        'dy_pct': round(float(latest['dy_pct']), 3),
-        'div_yield': round(float(latest['div_yield']), 2),
-        'cn10y': round(float(latest['cn10y']), 2),
-        'spread': round(spread, 2),
-        'realized_vol': round(float(latest['realized_vol']), 1),
-        'target_weight': round(float(latest['target_weight']), 3),
+        'date': str(date.date()),
+        'price_raw': round(float(row['close']), 3),
+        'holding': bool(account['shares'] > 0),
+        'position_asset': '价值100全收益代理' if account['shares'] > 0 else '511260十年国债ETF',
+        'actual_weight': round(risk_weight, 4),
+        'bond_weight': round(bond_weight, 4),
+        'cash_weight': round(max(0.0, 1 - risk_weight - bond_weight), 4),
+        'ma250': round(float(row['ma250']), 3),
+        'deviation_pct': round(float(row['deviation']), 2),
+        'ma250_slope_pct': round(float(row['ma250_slope']), 2),
+        'rsi': round(float(row['rsi']), 1),
+        'next_action': next_action,
         'signal_text': signal_text,
         'signal_level': signal_level,
+        'pending': pending,
     }
 
 
-def build_regime_events(sig):
+def build_events(fills, signal):
     events = []
-    prev = 0
-    for d, row in sig.iterrows():
-        g = int(row['regime'])
-        if g != prev:
-            events.append({
-                'date': d.strftime('%Y-%m-%d'),
-                'action': '进入持仓' if g == 1 else '退出持仓',
-                'value_score': round(float(row['value_score']), 3),
-                'spread': round(float(row['spread']), 2),
-            })
-            prev = g
+    for _, row in fills.iterrows():
+        date = pd.Timestamp(row['date'])
+        if date not in signal.index:
+            continue
+        if row['action'] == 'BUY':
+            label = f'买入 {row["buy_level"]}'
+            detail = row['buy_level']
+        else:
+            label = '卖出'
+            detail = row.get('reason', '')
+        events.append({
+            'date': str(date.date()),
+            'signal_date': str(pd.Timestamp(row['signal_date']).date()),
+            'action': row['action'],
+            'label': label,
+            'detail': detail,
+            'index_price': round(float(signal.at[date, 'close']), 3),
+        })
     return events
 
 
-def build_rebalances(reb):
-    if len(reb) == 0:
-        return []
-    return [
-        {
-            'date': d.strftime('%Y-%m-%d'),
-            'weight_from': float(wf),
-            'weight_to': float(wt),
-            'fee': round(float(f), 2),
+def build_trades(fills):
+    rows = []
+    for _, row in fills.iterrows():
+        item = {
+            'signal_date': str(pd.Timestamp(row['signal_date']).date()),
+            'date': str(pd.Timestamp(row['date']).date()),
+            'action': row['action'],
+            'price': round(float(row['price']), 3),
         }
-        for d, wf, wt, f in zip(reb['date'], reb['weight_from'], reb['weight_to'], reb['fee'])
-    ]
+        if row['action'] == 'BUY':
+            item.update({'rule': row['buy_level'], 'pnl_pct': None, 'hold_days': None})
+        else:
+            item.update({
+                'rule': row['reason'],
+                'pnl_pct': round(float(row['pnl_pct']), 2),
+                'hold_days': int(row['hold_days']),
+            })
+        rows.append(item)
+    return rows
 
 
-def build_series(sig, eq, dd_series, hold_price):
-    bh = 100000 * hold_price / hold_price.iloc[0]
-    eq_aligned = eq.reindex(sig.index)
-    dd_aligned = dd_series.reindex(sig.index)
+def build_series(signal, equity, traded):
+    account = equity.reindex(signal.index)
+    risk_value = account['shares'] * traded['close'].reindex(signal.index)
+    actual_weight = (risk_value / account['equity']).fillna(0.0).clip(0, 1)
+    benchmark = buy_and_hold(traded.reindex(signal.index))
     return {
-        'dates': [d.strftime('%Y-%m-%d') for d in sig.index],
-        'close': _safe_list(sig['close'], 3),
-        'weight': _safe_list(sig['weight'], 3),
-        'target_weight': _safe_list(sig['target_weight'], 3),
-        'regime': [int(v) for v in sig['regime']],
-        'value_score': _safe_list(sig['value_score'], 3),
-        'dy_pct': _safe_list(sig['dy_pct'], 3),
-        'div_yield': _safe_list(sig['div_yield'], 2),
-        'cn10y': _safe_list(sig['cn10y'], 2),
-        'spread': _safe_list(sig['spread'], 2),
-        'realized_vol': _safe_list(sig['realized_vol'], 1),
-        'equity_strategy': _safe_list(eq_aligned, 0),
-        'equity_buyhold': _safe_list(bh, 0),
-        'drawdown_pct': _safe_list(dd_aligned, 2),
+        'dates': [str(d.date()) for d in signal.index],
+        'close': _safe_list(signal['close'], 3),
+        'ma250': _safe_list(signal['ma250'], 3),
+        'deviation_pct': _safe_list(signal['deviation'], 2),
+        'rsi': _safe_list(signal['rsi'], 1),
+        'actual_weight': _safe_list(actual_weight, 4),
+        'equity_strategy': _safe_list(account['equity'], 2),
+        'equity_buyhold': _safe_list(benchmark, 2),
     }
 
 
 def export(output_path):
-    raw = fetch_980081_daily()
-    if len(raw) < 400:
-        raise ValueError(f'980081数据只拉到{len(raw)}条, 远少于预期')
-    hold_raw = fetch_480081_daily()
-    if len(hold_raw) < 400:
-        raise ValueError(f'480081全收益数据只拉到{len(hold_raw)}条, 远少于预期')
-    cn10y = fetch_cn10y()
-    try:
-        idle_price = fetch_511260_close(count=2500)
-    except Exception as e:
-        print(f'511260获取失败, 继续但不计空仓收益: {e}')
-        idle_price = None
-
-    hold_price = hold_raw['close'].reindex(raw.index).ffill().bfill()
-    factors = build_factors(raw['close'], hold_price, cn10y)
-    latest = factors.iloc[-1]
-    missing = [column for column in ('cn10y',) if pd.isna(latest[column])]
-    if missing:
+    price = fetch_980081_daily()
+    total_return = fetch_480081_daily()
+    idle_raw = fetch_511260_qfq(count=2500)
+    for name, frame in [('980081', price), ('480081', total_return)]:
+        if len(frame) < 400:
+            raise ValueError(f'{name}数据只有{len(frame)}条，无法可靠发布')
+    if price.index[-1] != total_return.index[-1]:
         raise ValueError(
-            f'关键估值/利率数据未覆盖最新交易日 {factors.index[-1].date()}: {missing}; '
-            '拒绝使用过期数据继续发布'
+            f'价格指数与全收益指数最新日期不一致：{price.index[-1].date()} / '
+            f'{total_return.index[-1].date()}'
         )
-    sig = run_factor_strategy(factors)
-    eq, reb = weighted_backtest(sig, idle_price=idle_price, fee_rate=FEE_RATE, min_fee=FEE_MIN)
 
-    sig2 = sig[sig.index >= DISPLAY_START].copy()
-    eq2 = eq[eq.index >= DISPLAY_START].copy()
-    hold2 = hold_price[sig2.index]
-    dd_series = (eq2 - eq2.cummax()) / eq2.cummax() * 100
+    common = price.index.intersection(total_return.index)
+    signal = add_indicators(price.loc[common])
+    traded = _normalize_total_return(total_return.loc[common])
+    idle = _align_idle(idle_raw, common)
 
-    full = metrics(sig, eq, FULL_START, None, buy_hold=hold_price.reindex(sig.index))
-    train = metrics(sig, eq, TRAIN_START, TRAIN_END, buy_hold=hold_price.reindex(sig.index))
-    test = metrics(sig, eq, TEST_START, TEST_END, buy_hold=hold_price.reindex(sig.index))
-    if train is None or test is None:
-        raise ValueError('训练/测试区间无足够数据, 检查数据范围')
+    full_signal = signal.loc[FULL_START:]
+    full_traded = traded.reindex(full_signal.index)
+    full_idle = idle.reindex(full_signal.index)
+    equity, fills, signals = simulate_transfer(full_signal, full_traded, full_idle)
 
-    beijing_now = datetime.now(timezone(timedelta(hours=8)))
+    display_signal = full_signal.loc[DISPLAY_START:]
+    display_equity = equity.reindex(display_signal.index)
+    display_traded = full_traded.reindex(display_signal.index)
+    display_fills = fills[pd.to_datetime(fills['date']) >= pd.Timestamp(DISPLAY_START)].copy()
+
+    periods = {
+        'full': _window_result(signal, traded, idle, FULL_START),
+        'train': _window_result(signal, traded, idle, TRAIN_START, TRAIN_END),
+        'test': _window_result(signal, traded, idle, TEST_START, TEST_END),
+        'current_methodology': _window_result(signal, traded, idle, REVISION_DATE),
+    }
+    if any(value is None for value in periods.values()):
+        raise ValueError('至少一个展示区间没有足够历史数据')
+
     payload = {
         'meta': {
-            'strategy': '股息率分位+波动率目标+股息率-央行利率差',
+            'strategy': '固定参数MA250/RSI迁移基线',
+            'strategy_status': '研究观察基线；收益增强候选尚未作为正式信号',
+            'updated_at': datetime.now(timezone(timedelta(hours=8))).isoformat(),
+            'as_of_date': str(display_signal.index[-1].date()),
+            'execution': '980081收盘生成信号，下一交易日开盘成交',
+            'return_basis': '480081全收益指数合成单位；空仓配置511260',
+            'methodology_revision_date': REVISION_DATE,
             'fee_rate': FEE_RATE,
             'min_fee': FEE_MIN,
-            'updated_at': beijing_now.isoformat(),
-            'as_of_date': sig2.index[-1].strftime('%Y-%m-%d'),
-            'return_basis': '480081全收益口径(159263含股息再投资代理), 空仓511260',
-            'valuation_basis': '980081自身近12个月股息率分位',
-            'train': train,
-            'test': test,
-            'full': full,
+            'params': PARAMS_510880,
+            'periods': periods,
         },
-        'current_status': build_current_status(sig),
-        'series': build_series(sig2, eq2, dd_series, hold2),
-        'regime_events': build_regime_events(sig2),
-        'rebalances': build_rebalances(
-            reb[reb['date'] >= pd.Timestamp(DISPLAY_START)] if len(reb) else reb
+        'current_status': build_current_status(
+            full_signal, equity, signals, full_traded, full_idle
         ),
+        'series': build_series(display_signal, display_equity, display_traded),
+        'events': build_events(display_fills, display_signal),
+        'trades': build_trades(display_fills),
     }
-
-    with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
+    with open(output_path, 'w', encoding='utf-8') as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2, allow_nan=False)
     return payload
 
 
