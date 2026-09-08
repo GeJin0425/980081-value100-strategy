@@ -1,8 +1,7 @@
 """生成线上 dashboard 的 data.json。
 
-看板使用固定的510880 MA250/RSI迁移基线：980081收盘生成信号，下一交易日
-开盘成交480081全收益合成单位，空仓配置511260。收益增强候选只保留在研究报告，
-避免把尚未充分验证的组合包装成正式信号。
+看板使用980081训练期调优候选A：980081收盘生成信号，下一交易日开盘成交480081
+全收益合成单位，空仓配置511260。原510880固定参数保留在研究结果中作对照。
 """
 
 import json
@@ -15,7 +14,7 @@ import pandas as pd
 from .fetch import fetch_480081_daily, fetch_511260_qfq, fetch_980081_daily
 from .indicators import add_indicators
 from .ma250_transfer_research import (
-    PARAMS_510880,
+    PARAMS_VALUE100_TUNED,
     _normalize_total_return,
     buy_and_hold,
     metrics as transfer_metrics,
@@ -94,13 +93,13 @@ def _closed_trade_count(fills):
     return int(sells['closed'].eq(True).sum()) if 'closed' in sells else len(sells)
 
 
-def _window_result(signal, traded, idle, start, end=None):
+def _window_result(signal, traded, idle, start, end=None, params=PARAMS_VALUE100_TUNED):
     s = signal.loc[start:end]
     t = traded.reindex(s.index)
     i = idle.reindex(s.index)
     if len(s) < 60:
         return None
-    equity, fills, _ = simulate_transfer(s, t, i)
+    equity, fills, _ = simulate_transfer(s, t, i, params=params)
     hold = buy_and_hold(t)
     result = transfer_metrics(equity['equity'])
     benchmark = transfer_metrics(hold)
@@ -147,7 +146,7 @@ def build_current_status(signal, equity, signals, traded, idle):
         signal_level = 'buy' if pending['action'] == 'BUY' else 'sell'
         next_action = f'下一交易日开盘{action_cn}'
     elif account['shares'] > 0:
-        signal_text = '持有价值100｜等待固定MA250/RSI卖出条件'
+        signal_text = '持有价值100｜等待调优MA250/RSI卖出条件'
         signal_level = 'neutral'
         next_action = '继续持有'
     else:
@@ -256,7 +255,9 @@ def export(output_path):
     full_signal = signal.loc[FULL_START:]
     full_traded = traded.reindex(full_signal.index)
     full_idle = idle.reindex(full_signal.index)
-    equity, fills, signals = simulate_transfer(full_signal, full_traded, full_idle)
+    equity, fills, signals = simulate_transfer(
+        full_signal, full_traded, full_idle, params=PARAMS_VALUE100_TUNED
+    )
 
     display_signal = full_signal.loc[DISPLAY_START:]
     display_equity = equity.reindex(display_signal.index)
@@ -274,8 +275,8 @@ def export(output_path):
 
     payload = {
         'meta': {
-            'strategy': '固定参数MA250/RSI迁移基线',
-            'strategy_status': '研究观察基线；收益增强候选尚未作为正式信号',
+            'strategy': '980081专属MA250/RSI调优候选A',
+            'strategy_status': '训练期调优；2023+与现行编制方法区间已做样本外验证，份额因子未启用',
             'updated_at': datetime.now(timezone(timedelta(hours=8))).isoformat(),
             'as_of_date': str(display_signal.index[-1].date()),
             'execution': '980081收盘生成信号，下一交易日开盘成交',
@@ -283,7 +284,7 @@ def export(output_path):
             'methodology_revision_date': REVISION_DATE,
             'fee_rate': FEE_RATE,
             'min_fee': FEE_MIN,
-            'params': PARAMS_510880,
+            'params': PARAMS_VALUE100_TUNED,
             'periods': periods,
         },
         'current_status': build_current_status(

@@ -48,7 +48,8 @@ def test_export_end_to_end(tmp_path, monkeypatch):
     payload = export_mod.export(str(out_path))
 
     assert json.loads(out_path.read_text(encoding='utf-8')) == payload
-    assert payload['meta']['strategy'] == '固定参数MA250/RSI迁移基线'
+    assert payload['meta']['strategy'] == '980081专属MA250/RSI调优候选A'
+    assert payload['meta']['params']['b3hi'] == 6.0
     assert set(payload['meta']['periods']) == {
         'full', 'train', 'test', 'current_methodology',
     }
